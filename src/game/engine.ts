@@ -11,6 +11,16 @@ export type Tone = "cyan" | "lime" | "magenta" | "red" | "gold";
 
 export const MAX_LIVES = 5;
 export const KILLS_PER_LEVEL = 8;
+export const INITIAL_POWER_CHARGES = 1;
+export const DEFAULT_MAX_POWER_CHARGES = 2;
+export const KILLS_PER_POWER_CHARGE = 10;
+
+export interface GameConfig {
+  initialSpeed: number;
+  acceleration: number;
+  /** Extensible cap for future coin-shop upgrades (defaults to 2). */
+  maxPowerCharges?: number;
+}
 
 export interface RunSummary {
   score: number;
@@ -49,6 +59,9 @@ export interface HudSnapshot {
   wrong: number;
   typed: string;
   typedState: TypedState;
+  powerCharges: number;
+  maxPowerCharges: number;
+  powerProgress: number;
   toast: ToastInfo | null;
   correction: CorrectionInfo | null;
   muted: boolean;
@@ -260,6 +273,12 @@ export class KanjiEngine {
   private recordAnnounced = false;
   private missed = new Map<string, Entry>();
 
+  private initialSpeed = 1.0;
+  private acceleration = 0.08;
+  private powerCharges = INITIAL_POWER_CHARGES;
+  private maxPowerCharges = DEFAULT_MAX_POWER_CHARGES;
+  private powerKillProgress = 0;
+
   private toast: ToastInfo | null = null;
   private toastId = 0;
   private toastQueue: { delay: number; text: string; tone: Tone }[] = [];
@@ -367,8 +386,22 @@ export class KanjiEngine {
 
   /* ---------------------------- game flow ---------------------------- */
 
-  startGame(deck: Entry[]) {
+  setConfig(config: Partial<GameConfig>) {
+    if (typeof config.initialSpeed === "number" && Number.isFinite(config.initialSpeed)) {
+      this.initialSpeed = clamp(config.initialSpeed, 0.4, 2.5);
+    }
+    if (typeof config.acceleration === "number" && Number.isFinite(config.acceleration)) {
+      this.acceleration = clamp(config.acceleration, 0, 0.3);
+    }
+    if (typeof config.maxPowerCharges === "number" && Number.isFinite(config.maxPowerCharges)) {
+      this.maxPowerCharges = Math.max(1, Math.floor(config.maxPowerCharges));
+      if (this.powerCharges > this.maxPowerCharges) this.powerCharges = this.maxPowerCharges;
+    }
+  }
+
+  startGame(deck: Entry[], config?: Partial<GameConfig>) {
     if (!deck.length) return;
+    if (config) this.setConfig(config);
     this.deck = deck;
     this.resetRun();
     this.phase = "playing";
@@ -429,6 +462,8 @@ export class KanjiEngine {
     this.spawned = 0;
     this.recordAnnounced = false;
     this.missed = new Map();
+    this.powerCharges = Math.min(INITIAL_POWER_CHARGES, this.maxPowerCharges);
+    this.powerKillProgress = 0;
     this.toast = null;
     this.toastQueue = [];
     this.correction = null;
@@ -476,9 +511,95 @@ export class KanjiEngine {
   }
 
   clearTyped() {
-    if (!this.canType || !this.typed) return;
+    if (!this.canType) return;
+    const hadInput = this.typed.length > 0 || this.errorTimer > 0 || this.fireTimer > 0;
     this.typed = "";
+    this.fireTimer = 0;
     this.errorTimer = 0;
+    if (hadInput) sfx.back();
+    this.evaluateTyped(false);
+    this.emit();
+  }
+
+  useSuperpower() {
+    if (!this.canType) return;
+    if (this.powerCharges <= 0) {
+      sfx.powerEmpty();
+      return;
+    }
+    const targets = this.enemies.filter((e) => e.fuse <= 0);
+    if (!targets.length) {
+      sfx.powerEmpty();
+      return;
+    }
+
+    this.powerCharges -= 1;
+    this.typed = "";
+    this.fireTimer = 0;
+    this.errorTimer = 0;
+    this.aim = null;
+    this.enemies = [];
+
+    const nose = this.nose();
+    this.shipRecoil = 14;
+    this.muzzle = 1.4;
+    this.trauma = Math.min(1, this.trauma + 0.65);
+    this.flashColor = CYAN;
+    this.flashA = 0.65;
+    this.slowTimer = 0.28;
+
+    const maxR = Math.max(this.W, this.H) * 1.1;
+    this.rings.push({ x: this.W / 2, y: this.shipY, maxR, life: 0.75, max: 0.75, color: CYAN, width: 7 });
+    this.rings.push({ x: this.W / 2, y: this.shipY, maxR: maxR * 0.75, life: 0.55, max: 0.55, color: GOLD, width: 4.5 });
+    this.rings.push({ x: this.W / 2, y: this.shipY, maxR: maxR * 0.5, life: 0.42, max: 0.42, color: MAGENTA, width: 3.5 });
+
+    let goldenHit = false;
+    for (const enemy of targets) {
+      this.kills += 1;
+      let points = 100;
+      if (enemy.golden) {
+        points *= 3;
+        goldenHit = true;
+      }
+      this.score += points;
+
+      const color = enemy.golden ? GOLD : enemy.color;
+      this.lasers.push({ x0: nose.x, y0: nose.y, x1: enemy.x, y1: enemy.y, life: 0.28, max: 0.28, color });
+      this.burst(enemy.x, enemy.y, color, 1.35, true);
+      this.ghosts.push({ sprite: enemy.sprite, x: enemy.x, y: enemy.y, life: 0.4, max: 0.4 });
+      this.floaters.push({
+        x: enemy.x,
+        y: enemy.y - enemy.fontPx * 0.4,
+        text: `+${points}`,
+        life: 1.0,
+        max: 1.0,
+        color: enemy.golden ? GOLD : CYAN,
+        size: 20
+      });
+    }
+
+    if (goldenHit && this.lives < MAX_LIVES) {
+      this.lives += 1;
+    }
+
+    sfx.superpower();
+    vibrate([30, 20, 60]);
+    this.showToast(`⚡ SUPERPODER ×${targets.length}`, "cyan");
+
+    if (!this.recordAnnounced && this.best > 0 && this.score > this.best) {
+      this.recordAnnounced = true;
+      this.queueToast("NOVO RECORDE!", "gold", 0.35);
+      sfx.record();
+    }
+
+    const level = 1 + Math.floor(this.kills / KILLS_PER_LEVEL);
+    if (level > this.level) {
+      this.level = level;
+      this.queueToast(`NÍVEL ${level}`, "cyan", 0.55);
+      sfx.levelUp();
+      this.rings.push({ x: this.W / 2, y: this.lineY, maxR: this.W * 0.9, life: 0.7, max: 0.7, color: CYAN, width: 3 });
+    }
+
     this.evaluateTyped(false);
     this.emit();
   }
@@ -575,7 +696,10 @@ export class KanjiEngine {
         this.pause();
       } else if (key === "Enter") {
         event.preventDefault();
-        if (!event.repeat) this.submit(true);
+        if (!event.repeat) this.clearTyped();
+      } else if (key === " ") {
+        event.preventDefault();
+        if (!event.repeat) this.useSuperpower();
       } else if (key === "Backspace") {
         event.preventDefault();
         this.backspace();
@@ -706,8 +830,10 @@ export class KanjiEngine {
   }
 
   private spawnInterval() {
-    if (this.spawned <= 2) return 0.7 + this.spawned * 0.3;
-    return Math.max(0.5, 1.5 - this.level * 0.1) + Math.random() * 0.45;
+    if (this.spawned <= 2) return (0.7 + this.spawned * 0.3) / Math.pow(this.initialSpeed, 0.35);
+    const accelDrop = this.acceleration > 0 ? (this.level - 1) * (this.acceleration / 0.08) * 0.1 : 0;
+    const baseInterval = 1.4 / Math.pow(this.initialSpeed, 0.45);
+    return Math.max(0.45, baseInterval - accelDrop) + Math.random() * 0.45;
   }
 
   private updateGame(dt: number) {
@@ -919,7 +1045,8 @@ export class KanjiEngine {
     }
 
     const hs = clamp(this.H / 640, 0.62, 1.35);
-    const pace = 1 + Math.min(this.level - 1, 14) * 0.075;
+    const levelProgress = this.kills / KILLS_PER_LEVEL;
+    const pace = this.initialSpeed * (1 + Math.min(levelProgress, 20) * this.acceleration);
     const speed = (30 + Math.random() * 30) * hs * pace * (golden ? 1.25 : 1);
 
     this.enemies.push({
@@ -1032,6 +1159,20 @@ export class KanjiEngine {
         this.trauma = Math.min(1, this.trauma + 0.3);
       }
       if (this.combo % 10 === 0) this.slowTimer = 0.16;
+    }
+
+    // superpower recharge: +1 charge every 10 eliminated pieces, capped at maxPowerCharges
+    if (this.powerCharges < this.maxPowerCharges) {
+      this.powerKillProgress += 1;
+      if (this.powerKillProgress >= KILLS_PER_POWER_CHARGE) {
+        this.powerKillProgress = 0;
+        this.powerCharges = Math.min(this.maxPowerCharges, this.powerCharges + 1);
+        sfx.powerCharge();
+        this.queueToast("⚡ +1 SUPERPODER", "gold", this.toast ? 0.45 : 0);
+        this.rings.push({ x: this.W / 2, y: this.shipY, maxR: Math.max(this.W, this.H) * 0.45, life: 0.5, max: 0.5, color: GOLD, width: 3.5 });
+      }
+    } else {
+      this.powerKillProgress = 0;
     }
 
     // level up
@@ -1675,6 +1816,9 @@ export class KanjiEngine {
       wrong: this.wrong,
       typed: this.typed,
       typedState: this.typedState,
+      powerCharges: this.powerCharges,
+      maxPowerCharges: this.maxPowerCharges,
+      powerProgress: this.powerKillProgress,
       toast: this.toast,
       correction: this.correction,
       muted: sfx.isMuted()

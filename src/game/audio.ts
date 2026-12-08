@@ -154,6 +154,22 @@ export const sfx = {
     [0, 2, 4, 7, 9, 12].forEach((step, index) => {
       tone(scaleNote(step, 523.25), 0.24, "triangle", 0.16, undefined, index * 0.08);
     });
+  },
+  superpower() {
+    noise(0.55, 0.36, 4800);
+    tone(160, 0.5, "sawtooth", 0.22, 42);
+    tone(880, 0.32, "triangle", 0.16, 220, 0.02);
+    [0, 4, 7, 11].forEach((step, index) => {
+      tone(scaleNote(step, 523.25), 0.28, "sine", 0.12, undefined, index * 0.045);
+    });
+  },
+  powerCharge() {
+    [0, 4, 7].forEach((step, index) => {
+      tone(scaleNote(step, 659.25), 0.22, "triangle", 0.15, undefined, index * 0.06);
+    });
+  },
+  powerEmpty() {
+    tone(190, 0.08, "square", 0.05, 130);
   }
 };
 

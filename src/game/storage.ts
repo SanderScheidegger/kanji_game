@@ -4,6 +4,22 @@ const SCORES_KEY = "kanji-type-scores-v1";
 const NAME_KEY = "kanji-type-name-v1";
 const MUTED_KEY = "kanji-type-muted-v1";
 const KEYBOARD_KEY = "kanji-type-osk-v1";
+const GAME_SETTINGS_KEY = "kanji-type-settings-v1";
+
+export interface GameSettings {
+  /** Multiplier for initial falling speed (e.g. 0.4 to 2.5, default 1.0). */
+  initialSpeed: number;
+  /** Speed increase per level as a fraction (e.g. 0 to 0.3, default 0.08 = +8%/level). */
+  acceleration: number;
+}
+
+export const DEFAULT_GAME_SETTINGS: GameSettings = {
+  initialSpeed: 1.0,
+  acceleration: 0.08
+};
+
+export const INITIAL_SPEED_RANGE = { min: 0.4, max: 2.5, step: 0.1 } as const;
+export const ACCELERATION_RANGE = { min: 0, max: 0.3, step: 0.01 } as const;
 
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 const COOKIE_VALUE_LIMIT = 3600;
@@ -118,6 +134,30 @@ export const loadKeyboardPref = (): boolean | null => {
   return value === "" ? null : value === "1";
 };
 export const saveKeyboardPref = (value: boolean) => saveText(KEYBOARD_KEY, value ? "1" : "0");
+
+function clampSetting(value: unknown, min: number, max: number, fallback: number): number {
+  const num = Number(value);
+  if (!Number.isFinite(num)) return fallback;
+  return Math.min(max, Math.max(min, num));
+}
+
+export function loadGameSettings(): GameSettings {
+  try {
+    const raw = readText(GAME_SETTINGS_KEY, "");
+    if (!raw) return { ...DEFAULT_GAME_SETTINGS };
+    const parsed = JSON.parse(raw);
+    return {
+      initialSpeed: Math.round(clampSetting(parsed?.initialSpeed, INITIAL_SPEED_RANGE.min, INITIAL_SPEED_RANGE.max, DEFAULT_GAME_SETTINGS.initialSpeed) * 10) / 10,
+      acceleration: Math.round(clampSetting(parsed?.acceleration, ACCELERATION_RANGE.min, ACCELERATION_RANGE.max, DEFAULT_GAME_SETTINGS.acceleration) * 100) / 100
+    };
+  } catch {
+    return { ...DEFAULT_GAME_SETTINGS };
+  }
+}
+
+export function saveGameSettings(settings: GameSettings): void {
+  saveText(GAME_SETTINGS_KEY, JSON.stringify(settings));
+}
 
 export function loadScores(): ScoreEntry[] {
   try {

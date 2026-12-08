@@ -1,19 +1,21 @@
 import { memo, useEffect, useRef } from "react";
 import type { TypedState } from "../game/engine";
 import { cn } from "../utils/cn";
-import { BackspaceIcon, CloseIcon, EnterIcon } from "./icons";
+import { BackspaceIcon, BoltIcon, CloseIcon } from "./icons";
 
 interface InputPanelProps {
   typed: string;
   typedState: TypedState;
   wrong: number;
+  powerCharges: number;
+  maxPowerCharges: number;
   osk: boolean;
   digits: boolean;
   hidden: boolean;
   onChar: (char: string) => void;
   onBackspace: () => void;
   onClear: () => void;
-  onSubmit: () => void;
+  onSuperpower: () => void;
 }
 
 const ROWS = ["qwertyuiop", "asdfghjkl"];
@@ -31,13 +33,15 @@ function InputPanelComponent({
   typed,
   typedState,
   wrong,
+  powerCharges,
+  maxPowerCharges,
   osk,
   digits,
   hidden,
   onChar,
   onBackspace,
   onClear,
-  onSubmit
+  onSuperpower
 }: InputPanelProps) {
   const holdTimers = useRef<{ delay: number; repeat: number }>({ delay: 0, repeat: 0 });
 
@@ -118,25 +122,37 @@ function InputPanelComponent({
             <button
               type="button"
               tabIndex={-1}
-              aria-label="Enviar resposta"
-              className="btn btn-primary !min-h-0 w-[64px] shrink-0 !px-0"
+              disabled={powerCharges <= 0}
+              aria-label={`Superpoder (${powerCharges}/${maxPowerCharges})`}
+              className={cn(
+                "btn !min-h-0 w-[68px] shrink-0 flex-col !gap-0.5 !px-1",
+                powerCharges > 0
+                  ? "border-neon-gold bg-neon-gold/15 text-neon-gold shadow-[0_0_14px_rgba(255,210,63,0.45)]"
+                  : "border-white/20 bg-white/[0.03] text-mist/50 opacity-60"
+              )}
               onPointerDown={(event) => {
                 event.preventDefault();
+                if (powerCharges <= 0) return;
                 press(event.currentTarget);
-                onSubmit();
+                onSuperpower();
               }}
               onPointerUp={(event) => release(event.currentTarget)}
               onPointerLeave={(event) => release(event.currentTarget)}
+              onPointerCancel={(event) => release(event.currentTarget)}
             >
-              <EnterIcon width={24} height={24} />
+              <BoltIcon width={20} height={20} />
+              <span className="text-[10px] leading-none tabular-nums">
+                {powerCharges}/{maxPowerCharges}
+              </span>
             </button>
           )}
         </div>
 
         {!osk && (
-          <div className="mt-1.5 flex justify-center gap-x-4 gap-y-0.5 text-[10px] tracking-[0.18em] text-mist/80 sm:text-[11px]">
+          <div className="mt-1.5 flex flex-wrap justify-center gap-x-4 gap-y-0.5 text-[10px] tracking-[0.18em] text-mist/80 sm:text-[11px]">
             <span>ACERTOU = DISPARA SOZINHO</span>
-            <span className="hidden sm:inline">· ENTER ENVIA</span>
+            <span className="hidden sm:inline">· ENTER LIMPA TUDO</span>
+            <span className="text-neon-gold/90">· ESPAÇO SUPERPODER</span>
             <span className="hidden sm:inline">· ⌫ APAGA</span>
             <span>· ESC PAUSA</span>
           </div>

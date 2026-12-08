@@ -1,14 +1,22 @@
-import type { ScoreEntry } from "../game/storage";
+import {
+  ACCELERATION_RANGE,
+  DEFAULT_GAME_SETTINGS,
+  INITIAL_SPEED_RANGE,
+  type GameSettings,
+  type ScoreEntry
+} from "../game/storage";
 import { ScoreTable } from "./ScoreTable";
 
 interface MenuScreenProps {
   deckText: string;
   count: number;
   name: string;
+  settings: GameSettings;
   scores: ScoreEntry[];
   status: string;
   onDeckChange: (value: string) => void;
   onNameChange: (value: string) => void;
+  onSettingsChange: (next: GameSettings) => void;
   onStart: () => void;
   onSample: () => void;
   onClear: () => void;
@@ -16,23 +24,28 @@ interface MenuScreenProps {
 
 const HOW_TO = [
   { key: "1", title: "DIGITE", text: "o significado do kanji que cai. Acertou? O disparo sai sozinho." },
-  { key: "2", title: "COMBE", text: "Acertos seguidos multiplicam os pontos. Errar a linha zera o combo." },
-  { key: "3", title: "DEFENDA", text: "São 5 vidas. Kanji dourado vale ×3 e devolve uma vida." }
+  { key: "2", title: "COMBE", text: "Acertos seguidos multiplicam os pontos. Enter limpa tudo o que você digitou." },
+  { key: "3", title: "SUPERPODER", text: "Espaço limpa a tela! Começa com 1 carga e ganha +1 a cada 10 peças (máx. 2)." }
 ];
 
 export function MenuScreen({
   deckText,
   count,
   name,
+  settings,
   scores,
   status,
   onDeckChange,
   onNameChange,
+  onSettingsChange,
   onStart,
   onSample,
   onClear
 }: MenuScreenProps) {
   const ready = count > 0;
+  const isDefaultSettings =
+    settings.initialSpeed === DEFAULT_GAME_SETTINGS.initialSpeed &&
+    settings.acceleration === DEFAULT_GAME_SETTINGS.acceleration;
 
   return (
     <div className="thin-scroll absolute inset-0 z-30 overflow-y-auto bg-ink/80 [-webkit-overflow-scrolling:touch]">
@@ -83,6 +96,82 @@ export function MenuScreen({
                 }
               }}
             />
+
+            <div className="mt-4 border border-neon-cyan/35 bg-[#02050c]/90 p-3.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-bold tracking-[0.25em] text-neon-cyan">PARÂMETROS DE VELOCIDADE</span>
+                {!isDefaultSettings && (
+                  <button
+                    type="button"
+                    onClick={() => onSettingsChange({ ...DEFAULT_GAME_SETTINGS })}
+                    className="cursor-pointer text-[10px] tracking-[0.18em] text-mist underline decoration-mist/50 underline-offset-4 hover:text-white"
+                  >
+                    RESTAURAR PADRÃO
+                  </button>
+                )}
+              </div>
+              <div className="mt-3 grid gap-4 sm:grid-cols-2">
+                <div>
+                  <div className="flex items-center justify-between text-[11px] tracking-[0.15em]">
+                    <label htmlFor="initialSpeed" className="text-mist">
+                      VELOCIDADE INICIAL
+                    </label>
+                    <span className="font-bold tabular-nums text-neon-cyan">{settings.initialSpeed.toFixed(1)}×</span>
+                  </div>
+                  <input
+                    id="initialSpeed"
+                    type="range"
+                    min={INITIAL_SPEED_RANGE.min}
+                    max={INITIAL_SPEED_RANGE.max}
+                    step={INITIAL_SPEED_RANGE.step}
+                    value={settings.initialSpeed}
+                    onChange={(event) =>
+                      onSettingsChange({
+                        ...settings,
+                        initialSpeed: Math.round(Number(event.target.value) * 10) / 10
+                      })
+                    }
+                    className="neon-range mt-2 block w-full"
+                  />
+                  <div className="mt-1 flex justify-between text-[10px] text-mist/70">
+                    <span>0.4× LENTO</span>
+                    <span>1.0× PADRÃO</span>
+                    <span>2.5× RÁPIDO</span>
+                  </div>
+                </div>
+
+                <div>
+                  <div className="flex items-center justify-between text-[11px] tracking-[0.15em]">
+                    <label htmlFor="acceleration" className="text-mist">
+                      ACELERAÇÃO
+                    </label>
+                    <span className="font-bold tabular-nums text-neon-lime">
+                      {settings.acceleration === 0 ? "0% (FIXA)" : `+${Math.round(settings.acceleration * 100)}%/NÍV`}
+                    </span>
+                  </div>
+                  <input
+                    id="acceleration"
+                    type="range"
+                    min={ACCELERATION_RANGE.min}
+                    max={ACCELERATION_RANGE.max}
+                    step={ACCELERATION_RANGE.step}
+                    value={settings.acceleration}
+                    onChange={(event) =>
+                      onSettingsChange({
+                        ...settings,
+                        acceleration: Math.round(Number(event.target.value) * 100) / 100
+                      })
+                    }
+                    className="neon-range neon-range-lime mt-2 block w-full"
+                  />
+                  <div className="mt-1 flex justify-between text-[10px] text-mist/70">
+                    <span>0% FIXA</span>
+                    <span>+8% PADRÃO</span>
+                    <span>+30% TURBO</span>
+                  </div>
+                </div>
+              </div>
+            </div>
 
             <div className="mt-4 flex flex-wrap items-center gap-3">
               <button type="button" className="btn btn-primary pulse-cta max-sm:w-full disabled:opacity-40" onClick={onStart} disabled={!ready}>
@@ -135,9 +224,11 @@ export function MenuScreen({
                 <span className="text-white">A–Z</span>
                 <span>digitar a resposta</span>
                 <span className="text-white">ENTER</span>
-                <span>forçar envio (opcional)</span>
+                <span>apagar tudo o que digitou</span>
+                <span className="text-white">ESPAÇO</span>
+                <span>superpoder (limpa a tela)</span>
                 <span className="text-white">⌫ / DEL</span>
-                <span>apagar / limpar tudo</span>
+                <span>apagar letra / limpar tudo</span>
                 <span className="text-white">ESC</span>
                 <span>pausar</span>
                 <span className="text-white">TOQUE</span>

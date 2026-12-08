@@ -301,6 +301,48 @@ textarea.deck {
   caret-color: var(--color-neon-magenta);
 }
 
+/* ---------- neon range sliders ---------- */
+.neon-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  background: rgba(0, 245, 255, 0.16);
+  border: 1px solid rgba(0, 245, 255, 0.35);
+  outline: none;
+  cursor: pointer;
+}
+.neon-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 18px;
+  background: var(--color-neon-cyan);
+  border: 1px solid #ffffff;
+  box-shadow: 0 0 10px rgba(0, 245, 255, 0.85);
+  cursor: pointer;
+}
+.neon-range::-moz-range-thumb {
+  width: 14px;
+  height: 18px;
+  border-radius: 0;
+  background: var(--color-neon-cyan);
+  border: 1px solid #ffffff;
+  box-shadow: 0 0 10px rgba(0, 245, 255, 0.85);
+  cursor: pointer;
+}
+.neon-range-lime {
+  background: rgba(184, 255, 50, 0.14);
+  border-color: rgba(184, 255, 50, 0.35);
+}
+.neon-range-lime::-webkit-slider-thumb {
+  background: var(--color-neon-lime);
+  box-shadow: 0 0 10px rgba(184, 255, 50, 0.85);
+}
+.neon-range-lime::-moz-range-thumb {
+  background: var(--color-neon-lime);
+  box-shadow: 0 0 10px rgba(184, 255, 50, 0.85);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .anim-glitch,
   .pulse-cta,

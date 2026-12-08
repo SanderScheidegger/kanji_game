@@ -67,3 +67,9 @@ export const CloseIcon = (props: SVGProps<SVGSVGElement>) => (
     <path d="M6 6l12 12M18 6L6 18" />
   </svg>
 );
+
+export const BoltIcon = (props: SVGProps<SVGSVGElement>) => (
+  <svg {...base} {...props}>
+    <path d="M13 2L4.5 13h6.5L10 22l9.5-11H13z" />
+  </svg>
+);

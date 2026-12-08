@@ -7,19 +7,29 @@ import { MenuScreen } from "./components/MenuScreen";
 import { PauseScreen } from "./components/PauseScreen";
 import { sfx } from "./game/audio";
 import { SAMPLE_DECK, parseStudyList } from "./game/deck";
-import { KanjiEngine, MAX_LIVES, type HudSnapshot, type RunSummary } from "./game/engine";
+import {
+  DEFAULT_MAX_POWER_CHARGES,
+  INITIAL_POWER_CHARGES,
+  KanjiEngine,
+  MAX_LIVES,
+  type HudSnapshot,
+  type RunSummary
+} from "./game/engine";
 import {
   addScore,
   loadBest,
   loadDeckText,
+  loadGameSettings,
   loadKeyboardPref,
   loadMuted,
   loadName,
   loadScores,
   saveDeckText,
+  saveGameSettings,
   saveKeyboardPref,
   saveMuted,
   saveName,
+  type GameSettings,
   type ScoreEntry
 } from "./game/storage";
 import { cn } from "./utils/cn";
@@ -40,6 +50,9 @@ const INITIAL_HUD: HudSnapshot = {
   wrong: 0,
   typed: "",
   typedState: "empty",
+  powerCharges: INITIAL_POWER_CHARGES,
+  maxPowerCharges: DEFAULT_MAX_POWER_CHARGES,
+  powerProgress: 0,
   toast: null,
   correction: null,
   muted: false
@@ -54,6 +67,7 @@ export default function App() {
   const [hud, setHud] = useState<HudSnapshot>(INITIAL_HUD);
   const [deckText, setDeckText] = useState(() => loadDeckText() ?? SAMPLE_DECK);
   const [name, setName] = useState(loadName);
+  const [settings, setSettings] = useState<GameSettings>(loadGameSettings);
   const [scores, setScores] = useState<ScoreEntry[]>(loadScores);
   const [run, setRun] = useState<RunResult | null>(null);
   const [status, setStatus] = useState("");
@@ -146,18 +160,25 @@ export default function App() {
     saveName(value);
   }, []);
 
+  const handleSettingsChange = useCallback((next: GameSettings) => {
+    setSettings(next);
+    saveGameSettings(next);
+    engineRef.current?.setConfig(next);
+  }, []);
+
   const startGame = useCallback(() => {
     if (!entries.length) {
       setStatus("Nenhuma linha válida encontrada. Use: 水 = água, agua");
       return;
     }
     saveDeckText(deckText);
+    saveGameSettings(settings);
     setStatus("");
     setRun(null);
     sfx.unlock();
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
-    engineRef.current?.startGame(entries);
-  }, [entries, deckText]);
+    engineRef.current?.startGame(entries, settings);
+  }, [entries, deckText, settings]);
 
   const loadSample = useCallback(() => {
     setDeckText(SAMPLE_DECK);
@@ -192,7 +213,7 @@ export default function App() {
   const onChar = useCallback((char: string) => engineRef.current?.typeChar(char), []);
   const onBackspace = useCallback(() => engineRef.current?.backspace(), []);
   const onClear = useCallback(() => engineRef.current?.clearTyped(), []);
-  const onSubmit = useCallback(() => engineRef.current?.submit(true), []);
+  const onSuperpower = useCallback(() => engineRef.current?.useSuperpower(), []);
 
   /* ------------------------------ view ------------------------------ */
 
@@ -203,7 +224,16 @@ export default function App() {
       <div ref={shakeRef} className="flex h-full touch-none select-none flex-col will-change-transform">
         <div ref={stageRef} className="relative min-h-0 flex-1 overflow-hidden">
           <canvas ref={canvasRef} className="absolute inset-0 block h-full w-full outline-none" aria-label="Jogo de digitação de kanji" />
-          {!inMenu && <Hud hud={hud} osk={osk} onToggleOsk={toggleOsk} onToggleMute={toggleMute} onPause={pause} />}
+          {!inMenu && (
+            <Hud
+              hud={hud}
+              osk={osk}
+              onToggleOsk={toggleOsk}
+              onToggleMute={toggleMute}
+              onPause={pause}
+              onSuperpower={onSuperpower}
+            />
+          )}
           <div className={cn("pointer-events-none absolute inset-0 z-10", hud.phase !== "playing" && "invisible")}>
             <Banners toast={hud.toast} correction={hud.correction} />
           </div>
@@ -213,13 +243,15 @@ export default function App() {
           typed={hud.typed}
           typedState={hud.typedState}
           wrong={hud.wrong}
+          powerCharges={hud.powerCharges}
+          maxPowerCharges={hud.maxPowerCharges}
           osk={osk}
           digits={needsDigits}
           hidden={inMenu}
           onChar={onChar}
           onBackspace={onBackspace}
           onClear={onClear}
-          onSubmit={onSubmit}
+          onSuperpower={onSuperpower}
         />
       </div>
 
@@ -228,10 +260,12 @@ export default function App() {
           deckText={deckText}
           count={entries.length}
           name={name}
+          settings={settings}
           scores={scores}
           status={status}
           onDeckChange={handleDeckChange}
           onNameChange={handleNameChange}
+          onSettingsChange={handleSettingsChange}
           onStart={startGame}
           onSample={loadSample}
           onClear={clearDeck}
