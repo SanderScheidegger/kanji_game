@@ -5,6 +5,7 @@ import {
   type GameSettings,
   type ScoreEntry
 } from "../game/storage";
+import { useI18n } from "../i18n";
 import { ScoreTable } from "./ScoreTable";
 
 interface MenuScreenProps {
@@ -17,16 +18,11 @@ interface MenuScreenProps {
   onDeckChange: (value: string) => void;
   onNameChange: (value: string) => void;
   onSettingsChange: (next: GameSettings) => void;
+  onLocaleChange: (code: string) => void;
   onStart: () => void;
   onSample: () => void;
   onClear: () => void;
 }
-
-const HOW_TO = [
-  { key: "1", title: "DIGITE", text: "o significado do kanji que cai. Acertou? O disparo sai sozinho." },
-  { key: "2", title: "COMBE", text: "Acertos seguidos multiplicam os pontos. Enter limpa tudo o que você digitou." },
-  { key: "3", title: "SUPERPODER", text: "Espaço limpa a tela! Começa com 1 carga e ganha +1 a cada 10 peças (máx. 2)." }
-];
 
 export function MenuScreen({
   deckText,
@@ -38,32 +34,55 @@ export function MenuScreen({
   onDeckChange,
   onNameChange,
   onSettingsChange,
+  onLocaleChange,
   onStart,
   onSample,
   onClear
 }: MenuScreenProps) {
+  const { t, locale, locales } = useI18n();
   const ready = count > 0;
   const isDefaultSettings =
     settings.initialSpeed === DEFAULT_GAME_SETTINGS.initialSpeed &&
     settings.acceleration === DEFAULT_GAME_SETTINGS.acceleration;
+
+  const howTo = [
+    { key: "1", title: t("menu.howTo1Title"), text: t("menu.howTo1Text") },
+    { key: "2", title: t("menu.howTo2Title"), text: t("menu.howTo2Text") },
+    { key: "3", title: t("menu.howTo3Title"), text: t("menu.howTo3Text") }
+  ];
 
   return (
     <div className="thin-scroll absolute inset-0 z-30 overflow-y-auto bg-ink/80 [-webkit-overflow-scrolling:touch]">
       <div className="mx-auto flex min-h-full w-full max-w-5xl items-center px-3 py-4 sm:px-6 sm:py-8">
         <div className="grid w-full gap-4 lg:grid-cols-[minmax(0,1fr)_330px]">
           <section className="anim-rise scanlines box-cyan relative border bg-panel/95 p-5 sm:p-8">
-            <div className="text-[11px] tracking-[0.5em] text-neon-magenta text-glow-soft">漢字タイピング</div>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="text-[11px] tracking-[0.5em] text-neon-magenta text-glow-soft">漢字タイピング</div>
+              <label className="flex items-center gap-2 text-[10px] tracking-[0.2em] text-mist">
+                <span>{t("common.language")}</span>
+                <select
+                  aria-label={t("common.language")}
+                  value={locale}
+                  onChange={(event) => onLocaleChange(event.target.value)}
+                  className="cursor-pointer rounded-none border border-neon-cyan/55 bg-[#02050c] px-2 py-1 text-[11px] font-bold tracking-[0.06em] text-neon-cyan outline-none focus:border-neon-cyan focus:shadow-[0_0_8px_rgba(0,245,255,0.5)]"
+                >
+                  {locales.map((item) => (
+                    <option key={item.code} value={item.code} className="bg-[#050a16] text-white">
+                      {item.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
             <h1 className="anim-glitch mt-2 text-[clamp(2.2rem,8vw,4.4rem)] font-black leading-[0.95] tracking-[0.03em]">
               <span className="text-neon-cyan text-glow">KANJI</span>
               <span className="text-neon-magenta text-glow">//</span>
               <span className="text-neon-lime text-glow">TYPE</span>
             </h1>
-            <p className="mt-3 text-[13px] leading-relaxed text-neon-lime sm:text-base">
-              Digite o significado antes que o kanji alcance a linha de defesa.
-            </p>
+            <p className="mt-3 text-[13px] leading-relaxed text-neon-lime sm:text-base">{t("menu.subtitle")}</p>
 
             <ul className="mt-5 grid gap-2 sm:grid-cols-3">
-              {HOW_TO.map((item) => (
+              {howTo.map((item) => (
                 <li key={item.key} className="border border-white/10 bg-white/[0.03] p-2.5">
                   <div className="flex items-center gap-2 text-[11px] font-bold tracking-[0.2em] text-neon-cyan">
                     <span className="grid h-5 w-5 place-items-center border border-neon-cyan/60 text-[10px]">{item.key}</span>
@@ -75,9 +94,9 @@ export function MenuScreen({
             </ul>
 
             <label htmlFor="studyList" className="mt-5 flex items-end justify-between gap-3 text-[12px] tracking-[0.08em] text-[#dffcff]">
-              <span>SUA LISTA DE ESTUDOS — UMA LINHA POR KANJI</span>
+              <span>{t("menu.studyListLabel")}</span>
               <span className={ready ? "shrink-0 text-neon-lime" : "shrink-0 text-neon-red"}>
-                {count} kanji
+                {t("menu.kanjiCount", { count })}
               </span>
             </label>
             <textarea
@@ -87,7 +106,7 @@ export function MenuScreen({
               autoCapitalize="off"
               autoCorrect="off"
               value={deckText}
-              placeholder={"水 = água, agua\n火 = fogo\n山 = montanha\n日 = sol, dia"}
+              placeholder={t("menu.studyListPlaceholder")}
               onChange={(event) => onDeckChange(event.target.value)}
               onKeyDown={(event) => {
                 if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
@@ -99,14 +118,14 @@ export function MenuScreen({
 
             <div className="mt-4 border border-neon-cyan/35 bg-[#02050c]/90 p-3.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-bold tracking-[0.25em] text-neon-cyan">PARÂMETROS DE VELOCIDADE</span>
+                <span className="text-[11px] font-bold tracking-[0.25em] text-neon-cyan">{t("menu.speedParamsTitle")}</span>
                 {!isDefaultSettings && (
                   <button
                     type="button"
                     onClick={() => onSettingsChange({ ...DEFAULT_GAME_SETTINGS })}
                     className="cursor-pointer text-[10px] tracking-[0.18em] text-mist underline decoration-mist/50 underline-offset-4 hover:text-white"
                   >
-                    RESTAURAR PADRÃO
+                    {t("menu.resetDefault")}
                   </button>
                 )}
               </div>
@@ -114,7 +133,7 @@ export function MenuScreen({
                 <div>
                   <div className="flex items-center justify-between text-[11px] tracking-[0.15em]">
                     <label htmlFor="initialSpeed" className="text-mist">
-                      VELOCIDADE INICIAL
+                      {t("menu.initialSpeedLabel")}
                     </label>
                     <span className="font-bold tabular-nums text-neon-cyan">{settings.initialSpeed.toFixed(1)}×</span>
                   </div>
@@ -134,19 +153,21 @@ export function MenuScreen({
                     className="neon-range mt-2 block w-full"
                   />
                   <div className="mt-1 flex justify-between text-[10px] text-mist/70">
-                    <span>0.4× LENTO</span>
-                    <span>1.0× PADRÃO</span>
-                    <span>2.5× RÁPIDO</span>
+                    <span>{t("menu.speedSlow")}</span>
+                    <span>{t("menu.speedDefault")}</span>
+                    <span>{t("menu.speedFast")}</span>
                   </div>
                 </div>
 
                 <div>
                   <div className="flex items-center justify-between text-[11px] tracking-[0.15em]">
                     <label htmlFor="acceleration" className="text-mist">
-                      ACELERAÇÃO
+                      {t("menu.accelerationLabel")}
                     </label>
                     <span className="font-bold tabular-nums text-neon-lime">
-                      {settings.acceleration === 0 ? "0% (FIXA)" : `+${Math.round(settings.acceleration * 100)}%/NÍV`}
+                      {settings.acceleration === 0
+                        ? t("menu.accelFixed")
+                        : t("menu.accelPerLevel", { pct: Math.round(settings.acceleration * 100) })}
                     </span>
                   </div>
                   <input
@@ -165,9 +186,9 @@ export function MenuScreen({
                     className="neon-range neon-range-lime mt-2 block w-full"
                   />
                   <div className="mt-1 flex justify-between text-[10px] text-mist/70">
-                    <span>0% FIXA</span>
-                    <span>+8% PADRÃO</span>
-                    <span>+30% TURBO</span>
+                    <span>{t("menu.accelMin")}</span>
+                    <span>{t("menu.accelDefault")}</span>
+                    <span>{t("menu.accelMax")}</span>
                   </div>
                 </div>
               </div>
@@ -175,29 +196,28 @@ export function MenuScreen({
 
             <div className="mt-4 flex flex-wrap items-center gap-3">
               <button type="button" className="btn btn-primary pulse-cta max-sm:w-full disabled:opacity-40" onClick={onStart} disabled={!ready}>
-                ▶ INICIAR JOGO
+                {t("menu.startButton")}
               </button>
               <button type="button" className="btn btn-secondary max-sm:flex-1" onClick={onSample}>
-                LISTA DE EXEMPLO
+                {t("menu.sampleButton")}
               </button>
               <button type="button" className="btn btn-ghost max-sm:flex-1" onClick={onClear}>
-                LIMPAR
+                {t("menu.clearButton")}
               </button>
             </div>
 
             <p className="mt-4 text-[12px] leading-relaxed text-mist">
-              Formato: <code className="text-neon-lime">Kanji = significado1, significado2</code>. Acentos, maiúsculas e
-              espaços são ignorados na resposta. Linhas começando com <code className="text-neon-lime">#</code> são comentários.
-              A lista fica salva neste navegador.
+              {t("menu.formatPrefix")} <code className="text-neon-lime">{t("menu.formatExample")}</code>
+              {t("menu.formatMiddle")} <code className="text-neon-lime">#</code> {t("menu.formatSuffix")}
             </p>
             <p className="min-h-[1.3em] pt-1 text-[12px] text-[#ff8cab]" aria-live="polite">
-              {status || (!ready ? "Nenhuma linha válida encontrada. Use: 水 = água, agua" : "")}
+              {status || (!ready ? t("menu.errorEmptyList") : "")}
             </p>
           </section>
 
           <aside className="anim-rise box-lime flex flex-col gap-5 border bg-panel/95 p-5 [animation-delay:90ms] sm:p-6">
             <div>
-              <h2 className="text-[12px] font-bold tracking-[0.3em] text-neon-lime text-glow-soft">▌TABELA DE RECORDES</h2>
+              <h2 className="text-[12px] font-bold tracking-[0.3em] text-neon-lime text-glow-soft">{t("menu.highScoresTitle")}</h2>
               <div className="mt-3">
                 <ScoreTable scores={scores} limit={8} />
               </div>
@@ -205,7 +225,7 @@ export function MenuScreen({
 
             <div>
               <label htmlFor="playerName" className="text-[11px] tracking-[0.25em] text-mist">
-                SEU APELIDO
+                {t("menu.playerNameLabel")}
               </label>
               <input
                 id="playerName"
@@ -219,20 +239,20 @@ export function MenuScreen({
             </div>
 
             <div className="border-t border-white/10 pt-4 text-[11px] leading-relaxed text-mist">
-              <div className="mb-1.5 font-bold tracking-[0.25em] text-neon-cyan">CONTROLES</div>
+              <div className="mb-1.5 font-bold tracking-[0.25em] text-neon-cyan">{t("menu.controlsTitle")}</div>
               <div className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
-                <span className="text-white">A–Z</span>
-                <span>digitar a resposta</span>
-                <span className="text-white">ENTER</span>
-                <span>apagar tudo o que digitou</span>
-                <span className="text-white">ESPAÇO</span>
-                <span>superpoder (limpa a tela)</span>
-                <span className="text-white">⌫ / DEL</span>
-                <span>apagar letra / limpar tudo</span>
-                <span className="text-white">ESC</span>
-                <span>pausar</span>
-                <span className="text-white">TOQUE</span>
-                <span>teclado na tela (⌨ no jogo)</span>
+                <span className="text-white">{t("menu.ctrlLettersKey")}</span>
+                <span>{t("menu.ctrlLettersDesc")}</span>
+                <span className="text-white">{t("menu.ctrlEnterKey")}</span>
+                <span>{t("menu.ctrlEnterDesc")}</span>
+                <span className="text-white">{t("menu.ctrlSpaceKey")}</span>
+                <span>{t("menu.ctrlSpaceDesc")}</span>
+                <span className="text-white">{t("menu.ctrlBackKey")}</span>
+                <span>{t("menu.ctrlBackDesc")}</span>
+                <span className="text-white">{t("menu.ctrlEscKey")}</span>
+                <span>{t("menu.ctrlEscDesc")}</span>
+                <span className="text-white">{t("menu.ctrlTouchKey")}</span>
+                <span>{t("menu.ctrlTouchDesc")}</span>
               </div>
             </div>
           </aside>

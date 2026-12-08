@@ -1,4 +1,5 @@
 import type { ScoreEntry } from "../game/storage";
+import { useI18n } from "../i18n";
 import { cn } from "../utils/cn";
 
 interface ScoreTableProps {
@@ -9,18 +10,24 @@ interface ScoreTableProps {
 
 const MEDALS = ["text-neon-gold", "text-[#d7e4ea]", "text-[#ff9f5a]"];
 
-const formatDate = (timestamp: number) =>
-  new Date(timestamp).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
+const formatDate = (timestamp: number, locale: string) => {
+  try {
+    return new Date(timestamp).toLocaleDateString(locale, { day: "2-digit", month: "2-digit" });
+  } catch {
+    return new Date(timestamp).toLocaleDateString(undefined, { day: "2-digit", month: "2-digit" });
+  }
+};
 
 export function ScoreTable({ scores, highlightId, limit = 10 }: ScoreTableProps) {
+  const { t, locale } = useI18n();
   const rows = scores.slice(0, limit);
 
   if (!rows.length) {
     return (
       <p className="border border-dashed border-white/15 px-3 py-4 text-center text-xs leading-relaxed text-mist">
-        Nenhuma partida registrada ainda.
+        {t("scores.emptyLine1")}
         <br />
-        Seja o primeiro da tabela!
+        {t("scores.emptyLine2")}
       </p>
     );
   }
@@ -44,7 +51,7 @@ export function ScoreTable({ scores, highlightId, limit = 10 }: ScoreTableProps)
             </span>
             <span className="truncate">
               {entry.name}
-              <span className="ml-2 text-[10px] text-mist/70">{formatDate(entry.date)}</span>
+              <span className="ml-2 text-[10px] text-mist/70">{formatDate(entry.date, locale)}</span>
             </span>
             <span className={cn("font-bold tabular-nums", highlighted ? "" : "text-neon-lime")}>{entry.score}</span>
             <span className="text-right tabular-nums text-mist">×{entry.combo}</span>

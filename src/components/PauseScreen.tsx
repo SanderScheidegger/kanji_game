@@ -1,3 +1,4 @@
+import { useI18n } from "../i18n";
 import { PlayIcon, SoundOffIcon, SoundOnIcon } from "./icons";
 
 interface PauseScreenProps {
@@ -12,31 +13,33 @@ interface PauseScreenProps {
 }
 
 export function PauseScreen({ score, level, combo, muted, onResume, onRestart, onMenu, onToggleMute }: PauseScreenProps) {
+  const { t } = useI18n();
+
   return (
     <div className="absolute inset-0 z-30 grid place-items-center overflow-y-auto bg-ink/80 p-4">
       <div className="anim-rise scanlines box-cyan relative w-full max-w-md border bg-panel/95 p-6 text-center sm:p-8">
-        <div className="text-[11px] tracking-[0.5em] text-mist">JOGO EM</div>
-        <h2 className="mt-1 text-5xl font-black tracking-[0.12em] text-neon-cyan text-glow sm:text-6xl">PAUSA</h2>
+        <div className="text-[11px] tracking-[0.5em] text-mist">{t("pause.eyebrow")}</div>
+        <h2 className="mt-1 text-5xl font-black tracking-[0.12em] text-neon-cyan text-glow sm:text-6xl">{t("pause.title")}</h2>
 
         <div className="mt-5 grid grid-cols-3 gap-2 text-center">
-          <Stat label="PONTOS" value={String(score)} color="text-neon-lime" />
-          <Stat label="NÍVEL" value={String(level)} color="text-neon-cyan" />
-          <Stat label="COMBO" value={`×${combo}`} color="text-neon-magenta" />
+          <Stat label={t("pause.score")} value={String(score)} color="text-neon-lime" />
+          <Stat label={t("pause.level")} value={String(level)} color="text-neon-cyan" />
+          <Stat label={t("pause.combo")} value={`×${combo}`} color="text-neon-magenta" />
         </div>
 
         <div className="mt-6 flex flex-col gap-2.5">
           <button type="button" className="btn btn-primary pulse-cta w-full" onClick={onResume}>
-            <PlayIcon width={18} height={18} /> CONTINUAR <span className="hidden text-[10px] opacity-70 sm:inline">[ESC]</span>
+            <PlayIcon width={18} height={18} /> {t("pause.resume")} <span className="hidden text-[10px] opacity-70 sm:inline">[ESC]</span>
           </button>
           <button type="button" className="btn btn-secondary w-full" onClick={onRestart}>
-            REINICIAR <span className="hidden text-[10px] opacity-70 sm:inline">[R]</span>
+            {t("pause.restart")} <span className="hidden text-[10px] opacity-70 sm:inline">[R]</span>
           </button>
           <button type="button" className="btn btn-ghost w-full" onClick={onMenu}>
-            EDITAR LISTA <span className="hidden text-[10px] opacity-70 sm:inline">[E]</span>
+            {t("pause.editList")} <span className="hidden text-[10px] opacity-70 sm:inline">[E]</span>
           </button>
           <button type="button" className="btn btn-ghost w-full" onClick={onToggleMute}>
             {muted ? <SoundOffIcon width={18} height={18} /> : <SoundOnIcon width={18} height={18} />}
-            SOM: {muted ? "DESLIGADO" : "LIGADO"} <span className="hidden text-[10px] opacity-70 sm:inline">[M]</span>
+            {muted ? t("pause.soundOff") : t("pause.soundOn")} <span className="hidden text-[10px] opacity-70 sm:inline">[M]</span>
           </button>
         </div>
       </div>

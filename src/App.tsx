@@ -6,7 +6,7 @@ import { InputPanel } from "./components/InputPanel";
 import { MenuScreen } from "./components/MenuScreen";
 import { PauseScreen } from "./components/PauseScreen";
 import { sfx } from "./game/audio";
-import { SAMPLE_DECK, parseStudyList } from "./game/deck";
+import { parseStudyList } from "./game/deck";
 import {
   DEFAULT_MAX_POWER_CHARGES,
   INITIAL_POWER_CHARGES,
@@ -32,6 +32,13 @@ import {
   type GameSettings,
   type ScoreEntry
 } from "./game/storage";
+import {
+  getDefaultPlayerNameForLocale,
+  getDefaultPlayerNames,
+  getSampleDeckForLocale,
+  isAnySampleDeck,
+  useI18n
+} from "./i18n";
 import { cn } from "./utils/cn";
 
 const isTouchDevice = () =>
@@ -59,14 +66,15 @@ const INITIAL_HUD: HudSnapshot = {
 };
 
 export default function App() {
+  const { t, setLocale, sampleDeck } = useI18n();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const shakeRef = useRef<HTMLDivElement>(null);
   const engineRef = useRef<KanjiEngine | null>(null);
 
   const [hud, setHud] = useState<HudSnapshot>(INITIAL_HUD);
-  const [deckText, setDeckText] = useState(() => loadDeckText() ?? SAMPLE_DECK);
-  const [name, setName] = useState(loadName);
+  const [deckText, setDeckText] = useState(() => loadDeckText() ?? sampleDeck);
+  const [name, setName] = useState(() => loadName() || t("common.defaultPlayerName"));
   const [settings, setSettings] = useState<GameSettings>(loadGameSettings);
   const [scores, setScores] = useState<ScoreEntry[]>(loadScores);
   const [run, setRun] = useState<RunResult | null>(null);
@@ -78,6 +86,11 @@ export default function App() {
   useEffect(() => {
     nameRef.current = name;
   }, [name]);
+
+  const defaultNameRef = useRef(t("common.defaultPlayerName"));
+  useEffect(() => {
+    defaultNameRef.current = t("common.defaultPlayerName");
+  }, [t]);
 
   const entries = useMemo(() => parseStudyList(deckText), [deckText]);
   const needsDigits = useMemo(() => entries.some((entry) => entry.answers.some((answer) => /\d/.test(answer))), [entries]);
@@ -97,7 +110,7 @@ export default function App() {
       if (summary.score > 0) {
         const entry: ScoreEntry = {
           id,
-          name: nameRef.current.trim() || "JOGADOR",
+          name: nameRef.current.trim() || defaultNameRef.current,
           score: summary.score,
           kills: summary.kills,
           combo: summary.bestCombo,
@@ -166,9 +179,29 @@ export default function App() {
     engineRef.current?.setConfig(next);
   }, []);
 
+  const handleLocaleChange = useCallback(
+    (code: string) => {
+      setLocale(code);
+      setStatus("");
+      // If the player is still using a built-in sample list, switch it to the new language automatically
+      if (isAnySampleDeck(deckText)) {
+        const nextSample = getSampleDeckForLocale(code);
+        setDeckText(nextSample);
+        saveDeckText(nextSample);
+      }
+      // If the player still has a default placeholder callsign, translate it smoothly
+      if (getDefaultPlayerNames().has(name.trim().toUpperCase())) {
+        const nextName = getDefaultPlayerNameForLocale(code);
+        setName(nextName);
+        saveName(nextName);
+      }
+    },
+    [setLocale, deckText, name]
+  );
+
   const startGame = useCallback(() => {
     if (!entries.length) {
-      setStatus("Nenhuma linha válida encontrada. Use: 水 = água, agua");
+      setStatus(t("menu.errorEmptyList"));
       return;
     }
     saveDeckText(deckText);
@@ -178,19 +211,19 @@ export default function App() {
     sfx.unlock();
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
     engineRef.current?.startGame(entries, settings);
-  }, [entries, deckText, settings]);
+  }, [entries, deckText, settings, t]);
 
   const loadSample = useCallback(() => {
-    setDeckText(SAMPLE_DECK);
-    saveDeckText(SAMPLE_DECK);
-    setStatus("Lista de exemplo carregada.");
-  }, []);
+    setDeckText(sampleDeck);
+    saveDeckText(sampleDeck);
+    setStatus(t("menu.statusSampleLoaded"));
+  }, [sampleDeck, t]);
 
   const clearDeck = useCallback(() => {
     setDeckText("");
     saveDeckText("");
-    setStatus("Lista removida deste navegador.");
-  }, []);
+    setStatus(t("menu.statusListCleared"));
+  }, [t]);
 
   const restart = useCallback(() => engineRef.current?.restart(), []);
   const toMenu = useCallback(() => engineRef.current?.toMenu(), []);
@@ -223,7 +256,7 @@ export default function App() {
     <div className="fixed inset-x-0 top-0 h-dvh overflow-hidden bg-ink">
       <div ref={shakeRef} className="flex h-full touch-none select-none flex-col will-change-transform">
         <div ref={stageRef} className="relative min-h-0 flex-1 overflow-hidden">
-          <canvas ref={canvasRef} className="absolute inset-0 block h-full w-full outline-none" aria-label="Jogo de digitação de kanji" />
+          <canvas ref={canvasRef} className="absolute inset-0 block h-full w-full outline-none" aria-label={t("common.canvasAria")} />
           {!inMenu && (
             <Hud
               hud={hud}
@@ -266,6 +299,7 @@ export default function App() {
           onDeckChange={handleDeckChange}
           onNameChange={handleNameChange}
           onSettingsChange={handleSettingsChange}
+          onLocaleChange={handleLocaleChange}
           onStart={startGame}
           onSample={loadSample}
           onClear={clearDeck}

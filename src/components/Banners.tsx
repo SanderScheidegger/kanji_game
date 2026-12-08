@@ -1,5 +1,6 @@
 import { memo } from "react";
 import type { CorrectionInfo, Tone, ToastInfo } from "../game/engine";
+import { useI18n } from "../i18n";
 import { cn } from "../utils/cn";
 
 const TONE_CLASS: Record<Tone, string> = {
@@ -11,6 +12,8 @@ const TONE_CLASS: Record<Tone, string> = {
 };
 
 function BannersComponent({ toast, correction }: { toast: ToastInfo | null; correction: CorrectionInfo | null }) {
+  const { t } = useI18n();
+
   return (
     <>
       {toast && (
@@ -21,7 +24,7 @@ function BannersComponent({ toast, correction }: { toast: ToastInfo | null; corr
               TONE_CLASS[toast.tone]
             )}
           >
-            {toast.text}
+            {t(toast.key, toast.vars)}
           </div>
         </div>
       )}
@@ -29,7 +32,7 @@ function BannersComponent({ toast, correction }: { toast: ToastInfo | null; corr
       {correction && (
         <div key={correction.id} className="pointer-events-none absolute inset-x-3 top-[38%] z-10 flex justify-center">
           <div className="anim-correction box-red w-full max-w-[640px] border bg-[#2a0411]/90 px-4 py-3 text-center">
-            <div className="text-[10px] tracking-[0.35em] text-neon-red">RESPOSTA</div>
+            <div className="text-[10px] tracking-[0.35em] text-neon-red">{t("banners.answer")}</div>
             <div className="mt-1 flex flex-wrap items-baseline justify-center gap-x-3 text-xl text-[#ffb3c6] sm:text-2xl">
               <span className="text-3xl font-bold text-white sm:text-4xl">{correction.kanji}</span>
               <span className="text-neon-red">=</span>

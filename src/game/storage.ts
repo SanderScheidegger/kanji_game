@@ -5,6 +5,7 @@ const NAME_KEY = "kanji-type-name-v1";
 const MUTED_KEY = "kanji-type-muted-v1";
 const KEYBOARD_KEY = "kanji-type-osk-v1";
 const GAME_SETTINGS_KEY = "kanji-type-settings-v1";
+const LOCALE_KEY = "kanji-type-locale-v1";
 
 export interface GameSettings {
   /** Multiplier for initial falling speed (e.g. 0.4 to 2.5, default 1.0). */
@@ -134,6 +135,12 @@ export const loadKeyboardPref = (): boolean | null => {
   return value === "" ? null : value === "1";
 };
 export const saveKeyboardPref = (value: boolean) => saveText(KEYBOARD_KEY, value ? "1" : "0");
+
+export const loadLocale = (): string | null => {
+  const value = readText(LOCALE_KEY, "");
+  return value ? value : null;
+};
+export const saveLocale = (value: string) => saveText(LOCALE_KEY, value);
 
 function clampSetting(value: unknown, min: number, max: number, fallback: number): number {
   const num = Number(value);

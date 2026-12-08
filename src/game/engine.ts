@@ -36,7 +36,8 @@ export interface RunSummary {
 
 export interface ToastInfo {
   id: number;
-  text: string;
+  key: string;
+  vars?: Record<string, string | number>;
   tone: Tone;
 }
 
@@ -281,7 +282,7 @@ export class KanjiEngine {
 
   private toast: ToastInfo | null = null;
   private toastId = 0;
-  private toastQueue: { delay: number; text: string; tone: Tone }[] = [];
+  private toastQueue: { delay: number; key: string; vars?: Record<string, string | number>; tone: Tone }[] = [];
   private correction: CorrectionInfo | null = null;
   private correctionId = 0;
 
@@ -584,18 +585,18 @@ export class KanjiEngine {
 
     sfx.superpower();
     vibrate([30, 20, 60]);
-    this.showToast(`⚡ SUPERPODER ×${targets.length}`, "cyan");
+    this.showToast("toast.superpowerUsed", "cyan", { count: targets.length });
 
     if (!this.recordAnnounced && this.best > 0 && this.score > this.best) {
       this.recordAnnounced = true;
-      this.queueToast("NOVO RECORDE!", "gold", 0.35);
+      this.queueToast("toast.newRecord", "gold", 0.35);
       sfx.record();
     }
 
     const level = 1 + Math.floor(this.kills / KILLS_PER_LEVEL);
     if (level > this.level) {
       this.level = level;
-      this.queueToast(`NÍVEL ${level}`, "cyan", 0.55);
+      this.queueToast("toast.levelUp", "cyan", 0.55, { level });
       sfx.levelUp();
       this.rings.push({ x: this.W / 2, y: this.lineY, maxR: this.W * 0.9, life: 0.7, max: 0.7, color: CYAN, width: 3 });
     }
@@ -873,7 +874,7 @@ export class KanjiEngine {
       item.delay -= real;
       if (item.delay <= 0) {
         this.toastQueue.splice(i, 1);
-        this.showToast(item.text, item.tone);
+        this.showToast(item.key, item.tone, item.vars);
       }
     }
 
@@ -1124,16 +1125,16 @@ export class KanjiEngine {
       this.rings.push({ x: enemy.x, y: enemy.y, maxR: Math.max(this.W, this.H) * 0.5, life: 0.6, max: 0.6, color: GOLD, width: 5 });
       if (this.lives < MAX_LIVES) {
         this.lives += 1;
-        this.showToast("+1 VIDA", "gold");
+        this.showToast("toast.extraLife", "gold");
       } else {
-        this.showToast("BÔNUS DOURADO", "gold");
+        this.showToast("toast.goldenBonus", "gold");
       }
     }
 
     // best score
     if (!this.recordAnnounced && this.best > 0 && this.score > this.best) {
       this.recordAnnounced = true;
-      this.queueToast("NOVO RECORDE!", "gold", 0.25);
+      this.queueToast("toast.newRecord", "gold", 0.25);
       sfx.record();
     }
 
@@ -1141,7 +1142,7 @@ export class KanjiEngine {
     if (this.combo === 3 || (this.combo >= 5 && this.combo % 5 === 0)) {
       const big = this.combo >= 5;
       const tone: Tone = this.combo >= 10 ? "magenta" : big ? "lime" : "cyan";
-      this.showToast(`COMBO ×${this.combo}`, tone);
+      this.showToast("toast.combo", tone, { combo: this.combo });
       sfx.milestone(this.combo);
       const ringColor = tone === "magenta" ? MAGENTA : tone === "lime" ? LIME : CYAN;
       this.rings.push({
@@ -1168,7 +1169,7 @@ export class KanjiEngine {
         this.powerKillProgress = 0;
         this.powerCharges = Math.min(this.maxPowerCharges, this.powerCharges + 1);
         sfx.powerCharge();
-        this.queueToast("⚡ +1 SUPERPODER", "gold", this.toast ? 0.45 : 0);
+        this.queueToast("toast.powerGained", "gold", this.toast ? 0.45 : 0);
         this.rings.push({ x: this.W / 2, y: this.shipY, maxR: Math.max(this.W, this.H) * 0.45, life: 0.5, max: 0.5, color: GOLD, width: 3.5 });
       }
     } else {
@@ -1179,7 +1180,7 @@ export class KanjiEngine {
     const level = 1 + Math.floor(this.kills / KILLS_PER_LEVEL);
     if (level > this.level) {
       this.level = level;
-      this.queueToast(`NÍVEL ${level}`, "cyan", this.toast && this.toast.tone !== "cyan" ? 0.5 : 0);
+      this.queueToast("toast.levelUp", "cyan", this.toast && this.toast.tone !== "cyan" ? 0.5 : 0, { level });
       sfx.levelUp();
       this.rings.push({ x: this.W / 2, y: this.lineY, maxR: this.W * 0.9, life: 0.7, max: 0.7, color: CYAN, width: 3 });
     }
@@ -1213,7 +1214,7 @@ export class KanjiEngine {
       this.lives = 0;
       this.beginDeath();
     } else if (this.lives === 1) {
-      this.queueToast("ÚLTIMA VIDA", "red", 0.4);
+      this.queueToast("toast.lastLife", "red", 0.4);
     }
 
     this.evaluateTyped(false);
@@ -1283,15 +1284,15 @@ export class KanjiEngine {
     this.rings.push({ x, y, maxR: (big ? 150 : 84) * power, life: 0.38, max: 0.38, color, width: 3 });
   }
 
-  private showToast(text: string, tone: Tone) {
+  private showToast(key: string, tone: Tone, vars?: Record<string, string | number>) {
     this.toastId += 1;
-    this.toast = { id: this.toastId, text, tone };
+    this.toast = { id: this.toastId, key, vars, tone };
     this.emit();
   }
 
-  private queueToast(text: string, tone: Tone, delay: number) {
-    if (delay <= 0) this.showToast(text, tone);
-    else this.toastQueue.push({ delay, text, tone });
+  private queueToast(key: string, tone: Tone, delay: number, vars?: Record<string, string | number>) {
+    if (delay <= 0) this.showToast(key, tone, vars);
+    else this.toastQueue.push({ delay, key, vars, tone });
   }
 
   /* ----------------------------- sprites ----------------------------- */

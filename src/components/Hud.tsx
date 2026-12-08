@@ -1,5 +1,6 @@
 import { memo, type MouseEvent } from "react";
 import { KILLS_PER_POWER_CHARGE, MAX_LIVES, type HudSnapshot } from "../game/engine";
+import { useI18n } from "../i18n";
 import { cn } from "../utils/cn";
 import { BoltIcon, KeyboardIcon, PauseIcon, SoundOffIcon, SoundOnIcon } from "./icons";
 
@@ -18,6 +19,7 @@ const blurAfter = (fn: () => void) => (event: MouseEvent<HTMLButtonElement>) => 
 };
 
 function HudComponent({ hud, osk, onToggleOsk, onToggleMute, onPause, onSuperpower }: HudProps) {
+  const { t } = useI18n();
   const comboColor = hud.combo >= 10 ? "text-neon-magenta" : hud.combo >= 5 ? "text-neon-lime" : "text-neon-cyan";
   const lowLives = hud.lives <= 2;
   const powerFull = hud.powerCharges >= hud.maxPowerCharges;
@@ -27,14 +29,14 @@ function HudComponent({ hud, osk, onToggleOsk, onToggleMute, onPause, onSuperpow
     <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-start justify-between gap-2 px-3 pt-[max(0.5rem,env(safe-area-inset-top))]">
       {/* score + superpower */}
       <div className="min-w-[84px] leading-none">
-        <div className="text-[10px] tracking-[0.25em] text-mist">PONTOS</div>
+        <div className="text-[10px] tracking-[0.25em] text-mist">{t("hud.score")}</div>
         <div className="mt-1 text-2xl font-extrabold tabular-nums text-neon-lime text-glow sm:text-3xl">
           <span key={hud.score} className="anim-pop">
             {String(hud.score).padStart(5, "0")}
           </span>
         </div>
         <div className="mt-1.5 text-[10px] tracking-[0.18em] text-mist">
-          RECORDE{" "}
+          {t("hud.best")}{" "}
           <span className={cn("tabular-nums", hud.newRecord ? "anim-record text-neon-gold" : "text-neon-cyan")}>
             {hud.best}
           </span>
@@ -46,8 +48,8 @@ function HudComponent({ hud, osk, onToggleOsk, onToggleMute, onPause, onSuperpow
             tabIndex={-1}
             disabled={!hasPower}
             onClick={blurAfter(onSuperpower)}
-            title="Superpoder (Espaço)"
-            aria-label={`Superpoder: ${hud.powerCharges} de ${hud.maxPowerCharges} cargas`}
+            title={t("hud.superpowerTitle")}
+            aria-label={t("hud.superpowerAria", { charges: hud.powerCharges, max: hud.maxPowerCharges })}
             className={cn(
               "pointer-events-auto inline-flex w-fit items-center gap-1.5 border px-2 py-1 transition-all",
               hasPower
@@ -85,7 +87,7 @@ function HudComponent({ hud, osk, onToggleOsk, onToggleMute, onPause, onSuperpow
               />
             </div>
             <span className={cn("tabular-nums", powerFull && "text-neon-gold")}>
-              {powerFull ? "MÁX" : `${hud.powerProgress}/${KILLS_PER_POWER_CHARGE}`}
+              {powerFull ? t("hud.powerMax") : `${hud.powerProgress}/${KILLS_PER_POWER_CHARGE}`}
             </span>
           </div>
         </div>
@@ -93,7 +95,7 @@ function HudComponent({ hud, osk, onToggleOsk, onToggleMute, onPause, onSuperpow
 
       {/* level + combo */}
       <div className="flex flex-col items-center leading-none">
-        <div className="text-[11px] tracking-[0.3em] text-neon-cyan text-glow-soft">NÍVEL {hud.level}</div>
+        <div className="text-[11px] tracking-[0.3em] text-neon-cyan text-glow-soft">{t("hud.level", { level: hud.level })}</div>
         <div className="mt-1.5 h-[3px] w-20 overflow-hidden bg-white/10 sm:w-28">
           <div
             className="h-full bg-neon-cyan shadow-[0_0_8px_#00f5ff] transition-[width] duration-200"
@@ -113,7 +115,7 @@ function HudComponent({ hud, osk, onToggleOsk, onToggleMute, onPause, onSuperpow
       <div className="flex flex-col items-end gap-2">
         <div
           className={cn("flex gap-[3px] text-lg leading-none text-glow-soft", lowLives ? "text-neon-red" : "text-neon-magenta")}
-          aria-label={`${hud.lives} vidas`}
+          aria-label={t("hud.livesAria", { lives: hud.lives })}
         >
           {Array.from({ length: MAX_LIVES }, (_, index) => {
             const alive = index < hud.lives;
@@ -130,9 +132,9 @@ function HudComponent({ hud, osk, onToggleOsk, onToggleMute, onPause, onSuperpow
             tabIndex={-1}
             className="icon-btn"
             data-off={!osk}
-            aria-label="Alternar teclado na tela"
+            aria-label={t("hud.toggleOskAria")}
             aria-pressed={osk}
-            title="Teclado na tela"
+            title={t("hud.toggleOskTitle")}
             onClick={blurAfter(onToggleOsk)}
           >
             <KeyboardIcon />
@@ -142,8 +144,8 @@ function HudComponent({ hud, osk, onToggleOsk, onToggleMute, onPause, onSuperpow
             tabIndex={-1}
             className="icon-btn"
             data-off={hud.muted}
-            aria-label={hud.muted ? "Ativar som" : "Silenciar"}
-            title="Som"
+            aria-label={hud.muted ? t("hud.unmuteAria") : t("hud.muteAria")}
+            title={t("hud.soundTitle")}
             onClick={blurAfter(onToggleMute)}
           >
             {hud.muted ? <SoundOffIcon /> : <SoundOnIcon />}
@@ -152,8 +154,8 @@ function HudComponent({ hud, osk, onToggleOsk, onToggleMute, onPause, onSuperpow
             type="button"
             tabIndex={-1}
             className="icon-btn"
-            aria-label="Pausar"
-            title="Pausar (Esc)"
+            aria-label={t("hud.pauseAria")}
+            title={t("hud.pauseTitle")}
             onClick={blurAfter(onPause)}
           >
             <PauseIcon />

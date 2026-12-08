@@ -1,5 +1,6 @@
 import { memo, useEffect, useRef } from "react";
 import type { TypedState } from "../game/engine";
+import { useI18n } from "../i18n";
 import { cn } from "../utils/cn";
 import { BackspaceIcon, BoltIcon, CloseIcon } from "./icons";
 
@@ -43,6 +44,7 @@ function InputPanelComponent({
   onClear,
   onSuperpower
 }: InputPanelProps) {
+  const { t } = useI18n();
   const holdTimers = useRef<{ delay: number; repeat: number }>({ delay: 0, repeat: 0 });
 
   const stopHold = () => {
@@ -111,7 +113,7 @@ function InputPanelComponent({
               </span>
             ) : (
               <span className="text-sm tracking-[0.2em] text-mist/70 sm:text-base">
-                DIGITE O SIGNIFICADO
+                {t("input.placeholder")}
                 <span className="anim-caret ml-1 inline-block h-[1em] w-[0.5ch] translate-y-[0.14em] bg-neon-magenta" />
               </span>
             )}
@@ -123,7 +125,7 @@ function InputPanelComponent({
               type="button"
               tabIndex={-1}
               disabled={powerCharges <= 0}
-              aria-label={`Superpoder (${powerCharges}/${maxPowerCharges})`}
+              aria-label={t("input.superpowerAria", { charges: powerCharges, max: maxPowerCharges })}
               className={cn(
                 "btn !min-h-0 w-[68px] shrink-0 flex-col !gap-0.5 !px-1",
                 powerCharges > 0
@@ -150,11 +152,11 @@ function InputPanelComponent({
 
         {!osk && (
           <div className="mt-1.5 flex flex-wrap justify-center gap-x-4 gap-y-0.5 text-[10px] tracking-[0.18em] text-mist/80 sm:text-[11px]">
-            <span>ACERTOU = DISPARA SOZINHO</span>
-            <span className="hidden sm:inline">· ENTER LIMPA TUDO</span>
-            <span className="text-neon-gold/90">· ESPAÇO SUPERPODER</span>
-            <span className="hidden sm:inline">· ⌫ APAGA</span>
-            <span>· ESC PAUSA</span>
+            <span>{t("input.hintAutoFire")}</span>
+            <span className="hidden sm:inline">{t("input.hintEnterClear")}</span>
+            <span className="text-neon-gold/90">{t("input.hintSpacePower")}</span>
+            <span className="hidden sm:inline">{t("input.hintBackspace")}</span>
+            <span>{t("input.hintEscPause")}</span>
           </div>
         )}
 
@@ -170,7 +172,7 @@ function InputPanelComponent({
               <button
                 type="button"
                 tabIndex={-1}
-                aria-label="Limpar"
+                aria-label={t("input.clearAria")}
                 className="key key-wide key-danger"
                 onPointerDown={(event) => {
                   event.preventDefault();
@@ -187,7 +189,7 @@ function InputPanelComponent({
               <button
                 type="button"
                 tabIndex={-1}
-                aria-label="Apagar"
+                aria-label={t("input.backspaceAria")}
                 className="key key-wide key-danger"
                 onPointerDown={(event) => {
                   event.preventDefault();
