@@ -1,5 +1,5 @@
 import { useI18n } from "../i18n";
-import { PlayIcon, SoundOffIcon, SoundOnIcon } from "./icons";
+import { HomeIcon, PlayIcon, SoundOffIcon, SoundOnIcon } from "./icons";
 
 interface PauseScreenProps {
   score: number;
@@ -16,8 +16,8 @@ export function PauseScreen({ score, level, combo, muted, onResume, onRestart, o
   const { t } = useI18n();
 
   return (
-    <div className="absolute inset-0 z-30 grid place-items-center overflow-y-auto bg-ink/80 p-4">
-      <div className="anim-rise scanlines box-cyan relative w-full max-w-md border bg-panel/95 p-6 text-center sm:p-8">
+    <div className="absolute inset-0 z-30 grid place-items-center overflow-y-auto bg-ink/70 p-4">
+      <div className="anim-rise scanlines box-cyan relative w-full max-w-md border bg-panel/90 p-6 text-center backdrop-blur-[2px] sm:p-8">
         <div className="text-[11px] tracking-[0.5em] text-mist">{t("pause.eyebrow")}</div>
         <h2 className="mt-1 text-5xl font-black tracking-[0.12em] text-neon-cyan text-glow sm:text-6xl">{t("pause.title")}</h2>
 
@@ -34,8 +34,8 @@ export function PauseScreen({ score, level, combo, muted, onResume, onRestart, o
           <button type="button" className="btn btn-secondary w-full" onClick={onRestart}>
             {t("pause.restart")} <span className="hidden text-[10px] opacity-70 sm:inline">[R]</span>
           </button>
-          <button type="button" className="btn btn-ghost w-full" onClick={onMenu}>
-            {t("pause.editList")} <span className="hidden text-[10px] opacity-70 sm:inline">[E]</span>
+          <button type="button" className="btn btn-secondary w-full" onClick={onMenu}>
+            <HomeIcon width={18} height={18} /> {t("pause.mainMenu")} <span className="hidden text-[10px] opacity-70 sm:inline">[Q]</span>
           </button>
           <button type="button" className="btn btn-ghost w-full" onClick={onToggleMute}>
             {muted ? <SoundOffIcon width={18} height={18} /> : <SoundOnIcon width={18} height={18} />}

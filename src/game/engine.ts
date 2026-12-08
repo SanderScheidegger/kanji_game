@@ -721,7 +721,7 @@ export class KanjiEngine {
       } else if (key.toLowerCase() === "r") {
         event.preventDefault();
         this.restart();
-      } else if (key.toLowerCase() === "e" || key.toLowerCase() === "q") {
+      } else if (key.toLowerCase() === "e" || key.toLowerCase() === "q" || key.toLowerCase() === "h") {
         event.preventDefault();
         this.toMenu();
       } else if (key.toLowerCase() === "m") {
@@ -1466,7 +1466,7 @@ export class KanjiEngine {
       x: Math.random() * this.W,
       y,
       speed: rand(16, 42),
-      alpha: rand(0.14, 0.3),
+      alpha: rand(0.32, 0.56),
       sprite: this.glyphSprite(glyph, color, size)
     });
   }

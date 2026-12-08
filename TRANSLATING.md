@@ -1,4 +1,4 @@
-# Translating KANJI // TYPE
+# Translating Kanji Kaiju
 
 All game text lives as plain JSON files inside [`src/i18n/locales/`](src/i18n/locales/).
 New languages are **auto-discovered** — no TypeScript or React code changes are needed!

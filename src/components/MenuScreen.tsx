@@ -52,19 +52,19 @@ export function MenuScreen({
   ];
 
   return (
-    <div className="thin-scroll absolute inset-0 z-30 overflow-y-auto bg-ink/80 [-webkit-overflow-scrolling:touch]">
+    <div className="thin-scroll absolute inset-0 z-30 overflow-y-auto bg-ink/35 [-webkit-overflow-scrolling:touch]">
       <div className="mx-auto flex min-h-full w-full max-w-5xl items-center px-3 py-4 sm:px-6 sm:py-8">
         <div className="grid w-full gap-4 lg:grid-cols-[minmax(0,1fr)_330px]">
-          <section className="anim-rise scanlines box-cyan relative border bg-panel/95 p-5 sm:p-8">
+          <section className="anim-rise scanlines box-cyan relative border bg-panel/68 p-5 backdrop-blur-[2px] sm:p-8">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="text-[11px] tracking-[0.5em] text-neon-magenta text-glow-soft">漢字タイピング</div>
+              <div className="text-[11px] tracking-[0.5em] text-neon-magenta text-glow-soft">漢字怪獣</div>
               <label className="flex items-center gap-2 text-[10px] tracking-[0.2em] text-mist">
                 <span>{t("common.language")}</span>
                 <select
                   aria-label={t("common.language")}
                   value={locale}
                   onChange={(event) => onLocaleChange(event.target.value)}
-                  className="cursor-pointer rounded-none border border-neon-cyan/55 bg-[#02050c] px-2 py-1 text-[11px] font-bold tracking-[0.06em] text-neon-cyan outline-none focus:border-neon-cyan focus:shadow-[0_0_8px_rgba(0,245,255,0.5)]"
+                  className="cursor-pointer rounded-none border border-neon-cyan/55 bg-[#02050c]/85 px-2 py-1 text-[11px] font-bold tracking-[0.06em] text-neon-cyan outline-none focus:border-neon-cyan focus:shadow-[0_0_8px_rgba(0,245,255,0.5)]"
                 >
                   {locales.map((item) => (
                     <option key={item.code} value={item.code} className="bg-[#050a16] text-white">
@@ -77,7 +77,7 @@ export function MenuScreen({
             <h1 className="anim-glitch mt-2 text-[clamp(2.2rem,8vw,4.4rem)] font-black leading-[0.95] tracking-[0.03em]">
               <span className="text-neon-cyan text-glow">KANJI</span>
               <span className="text-neon-magenta text-glow">//</span>
-              <span className="text-neon-lime text-glow">TYPE</span>
+              <span className="text-neon-lime text-glow">KAIJU</span>
             </h1>
             <p className="mt-3 text-[13px] leading-relaxed text-neon-lime sm:text-base">{t("menu.subtitle")}</p>
 
@@ -101,7 +101,7 @@ export function MenuScreen({
             </label>
             <textarea
               id="studyList"
-              className="deck thin-scroll mt-2 block min-h-[200px] w-full resize-y select-text rounded-none border border-neon-lime/70 bg-[#02050c] p-3.5 text-base leading-relaxed text-[#f4ffff] shadow-[inset_0_0_18px_rgba(184,255,50,0.07)] outline-none focus:border-neon-cyan focus:shadow-[0_0_10px_rgba(0,245,255,0.6),inset_0_0_18px_rgba(0,245,255,0.08)] sm:min-h-[230px]"
+              className="deck thin-scroll mt-2 block min-h-[200px] w-full resize-y select-text rounded-none border border-neon-lime/70 bg-[#02050c]/75 p-3.5 text-base leading-relaxed text-[#f4ffff] shadow-[inset_0_0_18px_rgba(184,255,50,0.07)] outline-none focus:border-neon-cyan focus:shadow-[0_0_10px_rgba(0,245,255,0.6),inset_0_0_18px_rgba(0,245,255,0.08)] sm:min-h-[230px]"
               spellCheck={false}
               autoCapitalize="off"
               autoCorrect="off"
@@ -116,7 +116,7 @@ export function MenuScreen({
               }}
             />
 
-            <div className="mt-4 border border-neon-cyan/35 bg-[#02050c]/90 p-3.5">
+            <div className="mt-4 border border-neon-cyan/35 bg-[#02050c]/65 p-3.5">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[11px] font-bold tracking-[0.25em] text-neon-cyan">{t("menu.speedParamsTitle")}</span>
                 {!isDefaultSettings && (
@@ -215,7 +215,7 @@ export function MenuScreen({
             </p>
           </section>
 
-          <aside className="anim-rise box-lime flex flex-col gap-5 border bg-panel/95 p-5 [animation-delay:90ms] sm:p-6">
+          <aside className="anim-rise box-lime flex flex-col gap-5 border bg-panel/68 p-5 backdrop-blur-[2px] [animation-delay:90ms] sm:p-6">
             <div>
               <h2 className="text-[12px] font-bold tracking-[0.3em] text-neon-lime text-glow-soft">{t("menu.highScoresTitle")}</h2>
               <div className="mt-3">
@@ -234,7 +234,7 @@ export function MenuScreen({
                 spellCheck={false}
                 autoComplete="off"
                 onChange={(event) => onNameChange(event.target.value.toUpperCase())}
-                className="mt-1.5 block w-full select-text rounded-none border border-neon-cyan/50 bg-[#02050c] px-3 py-2.5 text-base tracking-[0.12em] text-neon-cyan outline-none focus:border-neon-cyan focus:shadow-[0_0_10px_rgba(0,245,255,0.5)]"
+                className="mt-1.5 block w-full select-text rounded-none border border-neon-cyan/50 bg-[#02050c]/75 px-3 py-2.5 text-base tracking-[0.12em] text-neon-cyan outline-none focus:border-neon-cyan focus:shadow-[0_0_10px_rgba(0,245,255,0.5)]"
               />
             </div>
 
