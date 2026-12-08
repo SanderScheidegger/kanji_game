@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="60%">
+      <stop offset="0%" stop-color="#102145" />
+      <stop offset="100%" stop-color="#03050b" />
+    </radialGradient>
+    <linearGradient id="kaiju" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00f5ff" />
+      <stop offset="55%" stop-color="#b8ff32" />
+      <stop offset="100%" stop-color="#00f5ff" />
+    </linearGradient>
+    <filter id="glow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="2.2" result="b" />
+      <feMerge>
+        <feMergeNode in="b" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Neon arcade frame -->
+  <rect x="2.5" y="2.5" width="59" height="59" rx="13" fill="url(#bg)" stroke="#00f5ff" stroke-width="3.5" />
+
+  <!-- Kanji 火 (fire) stylized as a fierce horned Kaiju -->
+  <g fill="none" stroke="url(#kaiju)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)">
+    <!-- Left raised claw/horn -->
+    <path d="M13 18 L20 31" />
+    <!-- Right raised claw/horn -->
+    <path d="M51 18 L44 31" />
+    <!-- Center crest down to left leg -->
+    <path d="M32 11 L32 30 Q32 41 14 52" />
+    <!-- Right leg -->
+    <path d="M32 31 Q37 42 50 52" />
+  </g>
+
+  <!-- Glowing Kaiju eyes (magenta neon) -->
+  <g filter="url(#glow)">
+    <polygon points="21,23 28,26 22,29" fill="#ff3bd4" />
+    <polygon points="43,23 36,26 42,29" fill="#ff3bd4" />
+    <circle cx="24" cy="26" r="1.1" fill="#ffffff" />
+    <circle cx="40" cy="26" r="1.1" fill="#ffffff" />
+  </g>
+</svg>
+
