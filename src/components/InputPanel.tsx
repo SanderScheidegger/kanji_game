@@ -88,7 +88,7 @@ function InputPanelComponent({
       className={cn(
         "relative z-10 shrink-0 border-t-2 border-neon-cyan/80 bg-[#02070f] px-2.5 pt-2 shadow-[0_-6px_26px_rgba(0,245,255,0.16)] sm:px-4",
         "pb-[max(0.5rem,env(safe-area-inset-bottom))]",
-        hidden && "invisible"
+        hidden && "hidden"
       )}
       onContextMenu={(event) => event.preventDefault()}
     >

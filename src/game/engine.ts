@@ -237,6 +237,7 @@ export class KanjiEngine {
   private destroyed = false;
 
   private bg: HTMLCanvasElement | null = null;
+  private shieldGradient: CanvasGradient | null = null;
   private dangerGradient: CanvasGradient | null = null;
   private shipSprite: HTMLCanvasElement | null = null;
   private stars: { x: number; y: number }[][] = [[], [], []];
@@ -688,7 +689,7 @@ export class KanjiEngine {
 
     if (this.phase === "playing") {
       if (this.dying) {
-        if (key === "Escape" || key === "Enter" || key === " ") event.preventDefault();
+        if (key === "Escape" || key === "Enter" || key === " " || key === "Tab") event.preventDefault();
         if (key === "Enter" && !event.repeat && this.dyingTimer > 0.6) this.finishRun();
         return;
       }
@@ -698,7 +699,7 @@ export class KanjiEngine {
       } else if (key === "Enter") {
         event.preventDefault();
         if (!event.repeat) this.clearTyped();
-      } else if (key === " ") {
+      } else if (key === "Tab") {
         event.preventDefault();
         if (!event.repeat) this.useSuperpower();
       } else if (key === "Backspace") {
@@ -1419,12 +1420,6 @@ export class KanjiEngine {
     }
     g.stroke();
 
-    const shield = g.createLinearGradient(0, this.lineY - 90, 0, this.lineY);
-    shield.addColorStop(0, "rgba(0, 245, 255, 0)");
-    shield.addColorStop(1, "rgba(0, 245, 255, 0.11)");
-    g.fillStyle = shield;
-    g.fillRect(0, this.lineY - 90, W, 90);
-
     g.fillStyle = "rgba(255, 255, 255, 0.022)";
     for (let y = 0; y < H; y += 4) g.fillRect(0, y, W, 1);
 
@@ -1435,6 +1430,11 @@ export class KanjiEngine {
     g.fillRect(0, 0, W, H);
 
     this.bg = canvas;
+
+    const shield = this.g.createLinearGradient(0, this.lineY - 90, 0, this.lineY);
+    shield.addColorStop(0, "rgba(0, 245, 255, 0)");
+    shield.addColorStop(1, "rgba(0, 245, 255, 0.11)");
+    this.shieldGradient = shield;
 
     const danger = this.g.createLinearGradient(0, this.lineY - 150, 0, this.lineY);
     danger.addColorStop(0, "rgba(255, 74, 115, 0)");
@@ -1749,6 +1749,11 @@ export class KanjiEngine {
 
   private drawDefenseLine(g: CanvasRenderingContext2D) {
     const y = this.lineY;
+    if (this.shieldGradient) {
+      g.fillStyle = this.shieldGradient;
+      g.fillRect(0, y - 90, this.W, 90);
+    }
+
     const hot = this.lineFlash > 0;
     const color = hot ? RED : this.lives <= 2 && this.phase === "playing" ? MAGENTA : CYAN;
     g.strokeStyle = color;
