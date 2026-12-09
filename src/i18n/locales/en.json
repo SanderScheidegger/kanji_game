@@ -131,6 +131,20 @@
     "emptyLine1": "No runs recorded yet.",
     "emptyLine2": "Be the first on the board!"
   },
+  "audio": {
+    "sectionTitle": "▌SOUNDTRACK & AUDIO",
+    "musicVolume": "MUSIC",
+    "sfxVolume": "EFFECTS",
+    "prevTrack": "Previous track",
+    "nextTrack": "Next track",
+    "playMusic": "Play music",
+    "pauseMusic": "Pause music",
+    "playlistToggle": "TRACKS ({enabled}/{total})",
+    "selectAll": "ALL",
+    "noTrackSelected": "No tracks selected",
+    "toggleTrackAria": "Include {title} in playlist",
+    "hudPlayerTitle": "Music and volume"
+  },
   "sampleDeck": [
     "水 = water",
     "火 = fire",

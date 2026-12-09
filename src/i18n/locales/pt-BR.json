@@ -131,6 +131,20 @@
     "emptyLine1": "Nenhuma partida registrada ainda.",
     "emptyLine2": "Seja o primeiro da tabela!"
   },
+  "audio": {
+    "sectionTitle": "▌TRILHA SONORA & ÁUDIO",
+    "musicVolume": "MÚSICA",
+    "sfxVolume": "EFEITOS",
+    "prevTrack": "Música anterior",
+    "nextTrack": "Próxima música",
+    "playMusic": "Tocar música",
+    "pauseMusic": "Pausar música",
+    "playlistToggle": "MÚSICAS ({enabled}/{total})",
+    "selectAll": "TODAS",
+    "noTrackSelected": "Nenhuma música selecionada",
+    "toggleTrackAria": "Incluir {title} na playlist",
+    "hudPlayerTitle": "Música e volume"
+  },
   "sampleDeck": [
     "水 = água, agua",
     "火 = fogo",

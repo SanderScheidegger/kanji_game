@@ -80,3 +80,25 @@ export const HomeIcon = (props: SVGProps<SVGSVGElement>) => (
     <path d="M5.5 9.5V20h13V9.5" />
   </svg>
 );
+
+export const MusicIcon = (props: SVGProps<SVGSVGElement>) => (
+  <svg {...base} {...props}>
+    <path d="M9 18V6l11-2v12" />
+    <circle cx="6.5" cy="18" r="2.5" />
+    <circle cx="17.5" cy="16" r="2.5" />
+  </svg>
+);
+
+export const PrevTrackIcon = (props: SVGProps<SVGSVGElement>) => (
+  <svg {...base} {...props}>
+    <path d="M6 5v14" />
+    <path d="M18 5L9 12l9 7z" />
+  </svg>
+);
+
+export const NextTrackIcon = (props: SVGProps<SVGSVGElement>) => (
+  <svg {...base} {...props}>
+    <path d="M18 5v14" />
+    <path d="M6 5l9 7-9 7z" />
+  </svg>
+);

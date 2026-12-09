@@ -1,3 +1,4 @@
+import type { MusicSnapshot } from "../game/music";
 import {
   ACCELERATION_RANGE,
   DEFAULT_GAME_SETTINGS,
@@ -6,6 +7,7 @@ import {
   type ScoreEntry
 } from "../game/storage";
 import { useI18n } from "../i18n";
+import { MusicPlayer } from "./MusicPlayer";
 import { ScoreTable } from "./ScoreTable";
 
 interface MenuScreenProps {
@@ -13,12 +15,14 @@ interface MenuScreenProps {
   count: number;
   name: string;
   settings: GameSettings;
+  musicSnapshot: MusicSnapshot;
   scores: ScoreEntry[];
   status: string;
   onDeckChange: (value: string) => void;
   onNameChange: (value: string) => void;
   onSettingsChange: (next: GameSettings) => void;
   onLocaleChange: (code: string) => void;
+  onSfxChange: () => void;
   onStart: () => void;
   onSample: () => void;
   onClear: () => void;
@@ -29,12 +33,14 @@ export function MenuScreen({
   count,
   name,
   settings,
+  musicSnapshot,
   scores,
   status,
   onDeckChange,
   onNameChange,
   onSettingsChange,
   onLocaleChange,
+  onSfxChange,
   onStart,
   onSample,
   onClear
@@ -216,10 +222,12 @@ export function MenuScreen({
           </section>
 
           <aside className="anim-rise box-lime flex flex-col gap-5 border bg-panel/68 p-5 backdrop-blur-[2px] [animation-delay:90ms] sm:p-6">
+            <MusicPlayer snapshot={musicSnapshot} onSfxChange={onSfxChange} />
+
             <div>
               <h2 className="text-[12px] font-bold tracking-[0.3em] text-neon-lime text-glow-soft">{t("menu.highScoresTitle")}</h2>
               <div className="mt-3">
-                <ScoreTable scores={scores} limit={8} />
+                <ScoreTable scores={scores} limit={6} />
               </div>
             </div>
 

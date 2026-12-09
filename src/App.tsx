@@ -15,19 +15,18 @@ import {
   type HudSnapshot,
   type RunSummary
 } from "./game/engine";
+import { music, type MusicSnapshot } from "./game/music";
 import {
   addScore,
   loadBest,
   loadDeckText,
   loadGameSettings,
   loadKeyboardPref,
-  loadMuted,
   loadName,
   loadScores,
   saveDeckText,
   saveGameSettings,
   saveKeyboardPref,
-  saveMuted,
   saveName,
   type GameSettings,
   type ScoreEntry
@@ -73,6 +72,7 @@ export default function App() {
   const engineRef = useRef<KanjiEngine | null>(null);
 
   const [hud, setHud] = useState<HudSnapshot>(INITIAL_HUD);
+  const [musicSnapshot, setMusicSnapshot] = useState<MusicSnapshot>(() => music.getSnapshot());
   const [deckText, setDeckText] = useState(() => loadDeckText() ?? sampleDeck);
   const [name, setName] = useState(() => loadName() || t("common.defaultPlayerName"));
   const [settings, setSettings] = useState<GameSettings>(loadGameSettings);
@@ -102,7 +102,8 @@ export default function App() {
     const stage = stageRef.current;
     if (!canvas || !stage) return;
 
-    sfx.setMuted(loadMuted());
+    music.init();
+    const unsubscribeMusic = music.subscribe(setMusicSnapshot);
 
     const handleGameOver = (summary: RunSummary) => {
       const previousBest = loadBest();
@@ -152,6 +153,7 @@ export default function App() {
     window.addEventListener("keydown", unlock, { once: true });
 
     return () => {
+      unsubscribeMusic();
       window.removeEventListener("pointerdown", unlock);
       window.removeEventListener("keydown", unlock);
       observer.disconnect();
@@ -230,10 +232,8 @@ export default function App() {
   const resume = useCallback(() => engineRef.current?.resume(), []);
   const pause = useCallback(() => engineRef.current?.pause(), []);
 
-  const toggleMute = useCallback(() => {
-    const next = !sfx.isMuted();
-    saveMuted(next);
-    engineRef.current?.setMuted(next);
+  const handleSfxChange = useCallback(() => {
+    engineRef.current?.forceEmit();
   }, []);
 
   const toggleOsk = useCallback(() => {
@@ -260,9 +260,10 @@ export default function App() {
           {!inMenu && (
             <Hud
               hud={hud}
+              musicSnapshot={musicSnapshot}
               osk={osk}
               onToggleOsk={toggleOsk}
-              onToggleMute={toggleMute}
+              onSfxChange={handleSfxChange}
               onPause={pause}
               onSuperpower={onSuperpower}
             />
@@ -294,12 +295,14 @@ export default function App() {
           count={entries.length}
           name={name}
           settings={settings}
+          musicSnapshot={musicSnapshot}
           scores={scores}
           status={status}
           onDeckChange={handleDeckChange}
           onNameChange={handleNameChange}
           onSettingsChange={handleSettingsChange}
           onLocaleChange={handleLocaleChange}
+          onSfxChange={handleSfxChange}
           onStart={startGame}
           onSample={loadSample}
           onClear={clearDeck}
@@ -311,11 +314,11 @@ export default function App() {
           score={hud.score}
           level={hud.level}
           combo={hud.combo}
-          muted={hud.muted}
+          musicSnapshot={musicSnapshot}
           onResume={resume}
           onRestart={restart}
           onMenu={toMenu}
-          onToggleMute={toggleMute}
+          onSfxChange={handleSfxChange}
         />
       )}
 

@@ -6,6 +6,24 @@ const MUTED_KEY = "kanji-type-muted-v1";
 const KEYBOARD_KEY = "kanji-type-osk-v1";
 const GAME_SETTINGS_KEY = "kanji-type-settings-v1";
 const LOCALE_KEY = "kanji-type-locale-v1";
+const AUDIO_PREFS_KEY = "kanji-type-audio-prefs-v1";
+
+export const DEFAULT_MUSIC_VOLUME = 0.4;
+export const DEFAULT_SFX_VOLUME = 1.0;
+export const DEFAULT_TRACK_ID = "After_the_Last_Coin";
+
+export interface AudioPrefs {
+  /** Music volume from 0 to 1 (default 0.4 = 40%). */
+  musicVolume: number;
+  /** SFX volume from 0 to 1 (default 1.0 = 100%). */
+  sfxVolume: number;
+  /** Whether the user explicitly paused the music player. */
+  musicPaused: boolean;
+  /** Currently selected track ID. */
+  currentTrackId: string;
+  /** Enabled track IDs in rotation (null = all tracks enabled). */
+  enabledTrackIds: string[] | null;
+}
 
 export interface GameSettings {
   /** Multiplier for initial falling speed (e.g. 0.4 to 2.5, default 1.0). */
@@ -164,6 +182,41 @@ export function loadGameSettings(): GameSettings {
 
 export function saveGameSettings(settings: GameSettings): void {
   saveText(GAME_SETTINGS_KEY, JSON.stringify(settings));
+}
+
+export function loadAudioPrefs(): AudioPrefs {
+  const legacyMuted = loadMuted();
+  const fallback: AudioPrefs = {
+    musicVolume: DEFAULT_MUSIC_VOLUME,
+    sfxVolume: legacyMuted ? 0 : DEFAULT_SFX_VOLUME,
+    musicPaused: false,
+    currentTrackId: DEFAULT_TRACK_ID,
+    enabledTrackIds: null
+  };
+  try {
+    const raw = readText(AUDIO_PREFS_KEY, "");
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw);
+    const enabled = Array.isArray(parsed?.enabledTrackIds)
+      ? parsed.enabledTrackIds.filter((id: unknown): id is string => typeof id === "string")
+      : null;
+    return {
+      musicVolume: Math.round(clampSetting(parsed?.musicVolume, 0, 1, DEFAULT_MUSIC_VOLUME) * 100) / 100,
+      sfxVolume: Math.round(clampSetting(parsed?.sfxVolume, 0, 1, fallback.sfxVolume) * 100) / 100,
+      musicPaused: Boolean(parsed?.musicPaused),
+      currentTrackId:
+        typeof parsed?.currentTrackId === "string" && parsed.currentTrackId.trim()
+          ? parsed.currentTrackId.trim()
+          : DEFAULT_TRACK_ID,
+      enabledTrackIds: enabled
+    };
+  } catch {
+    return fallback;
+  }
+}
+
+export function saveAudioPrefs(prefs: AudioPrefs): void {
+  saveText(AUDIO_PREFS_KEY, JSON.stringify(prefs));
 }
 
 export function loadScores(): ScoreEntry[] {

@@ -2,10 +2,13 @@
 
 type AC = typeof AudioContext;
 
+const BASE_MASTER_GAIN = 0.3;
+
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
 let noiseBuffer: AudioBuffer | null = null;
 let muted = false;
+let sfxVolume = 1;
 
 function ensure(): AudioContext | null {
   if (!ctx) {
@@ -18,7 +21,7 @@ function ensure(): AudioContext | null {
       return null;
     }
     master = ctx.createGain();
-    master.gain.value = 0.3;
+    master.gain.value = BASE_MASTER_GAIN * sfxVolume;
     const compressor = ctx.createDynamicsCompressor();
     master.connect(compressor);
     compressor.connect(ctx.destination);
@@ -39,7 +42,7 @@ function tone(
   slideTo?: number,
   delay = 0
 ): void {
-  if (muted) return;
+  if (muted || sfxVolume <= 0) return;
   const audio = ensure();
   if (!audio || !master) return;
   const start = audio.currentTime + delay;
@@ -58,7 +61,7 @@ function tone(
 }
 
 function noise(duration: number, volume: number, cutoff: number, delay = 0): void {
-  if (muted) return;
+  if (muted || sfxVolume <= 0) return;
   const audio = ensure();
   if (!audio || !master || !noiseBuffer) return;
   const start = audio.currentTime + delay;
@@ -93,7 +96,18 @@ export const sfx = {
     muted = value;
   },
   isMuted() {
-    return muted;
+    return muted || sfxVolume <= 0;
+  },
+  setVolume(value: number) {
+    sfxVolume = Math.min(1, Math.max(0, Number.isFinite(value) ? value : 1));
+    if (master && ctx) {
+      master.gain.setValueAtTime(BASE_MASTER_GAIN * sfxVolume, ctx.currentTime);
+    } else if (master) {
+      master.gain.value = BASE_MASTER_GAIN * sfxVolume;
+    }
+  },
+  getVolume() {
+    return sfxVolume;
   },
   key() {
     tone(760 + Math.random() * 140, 0.035, "square", 0.05);

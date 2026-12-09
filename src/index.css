@@ -342,6 +342,18 @@ textarea.deck {
   background: var(--color-neon-lime);
   box-shadow: 0 0 10px rgba(184, 255, 50, 0.85);
 }
+.neon-range-magenta {
+  background: rgba(255, 59, 212, 0.16);
+  border-color: rgba(255, 59, 212, 0.4);
+}
+.neon-range-magenta::-webkit-slider-thumb {
+  background: var(--color-neon-magenta);
+  box-shadow: 0 0 10px rgba(255, 59, 212, 0.85);
+}
+.neon-range-magenta::-moz-range-thumb {
+  background: var(--color-neon-magenta);
+  box-shadow: 0 0 10px rgba(255, 59, 212, 0.85);
+}
 
 @media (prefers-reduced-motion: reduce) {
   .anim-glitch,

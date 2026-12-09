@@ -10,7 +10,20 @@ const __dirname = path.dirname(__filename);
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), tailwindcss(), viteSingleFile()],
+  plugins: [
+    react(),
+    tailwindcss(),
+    viteSingleFile(),
+    {
+      name: "externalize-audio-assets",
+      enforce: "post",
+      config(config) {
+        if (!config.build) config.build = {};
+        config.build.assetsInlineLimit = (filePath: string) =>
+          !/\.(mp3|ogg|wav|m4a|flac|webm)$/i.test(filePath);
+      },
+    },
+  ],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "src"),

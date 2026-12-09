@@ -1,5 +1,6 @@
 import { canonicalAnswer, type Entry } from "./deck";
 import { sfx, vibrate } from "./audio";
+import { music } from "./music";
 
 /* ------------------------------------------------------------------ */
 /*  Public types                                                       */
@@ -727,7 +728,8 @@ export class KanjiEngine {
         this.toMenu();
       } else if (key.toLowerCase() === "m") {
         event.preventDefault();
-        this.setMuted(!sfx.isMuted());
+        music.toggleSfxMute();
+        this.emit();
       }
       return;
     }

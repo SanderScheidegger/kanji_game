@@ -1,14 +1,17 @@
-import { memo, type MouseEvent } from "react";
+import { memo, useEffect, useState, type MouseEvent } from "react";
 import { KILLS_PER_POWER_CHARGE, MAX_LIVES, type HudSnapshot } from "../game/engine";
+import type { MusicSnapshot } from "../game/music";
 import { useI18n } from "../i18n";
 import { cn } from "../utils/cn";
-import { BoltIcon, KeyboardIcon, PauseIcon, SoundOffIcon, SoundOnIcon } from "./icons";
+import { BoltIcon, CloseIcon, KeyboardIcon, MusicIcon, PauseIcon } from "./icons";
+import { MusicPlayer } from "./MusicPlayer";
 
 interface HudProps {
   hud: HudSnapshot;
+  musicSnapshot: MusicSnapshot;
   osk: boolean;
   onToggleOsk: () => void;
-  onToggleMute: () => void;
+  onSfxChange: () => void;
   onPause: () => void;
   onSuperpower: () => void;
 }
@@ -18,15 +21,23 @@ const blurAfter = (fn: () => void) => (event: MouseEvent<HTMLButtonElement>) => 
   fn();
 };
 
-function HudComponent({ hud, osk, onToggleOsk, onToggleMute, onPause, onSuperpower }: HudProps) {
+function HudComponent({ hud, musicSnapshot, osk, onToggleOsk, onSfxChange, onPause, onSuperpower }: HudProps) {
   const { t } = useI18n();
+  const [audioOpen, setAudioOpen] = useState(false);
+
+  useEffect(() => {
+    if (hud.phase !== "playing") setAudioOpen(false);
+  }, [hud.phase]);
+
   const comboColor = hud.combo >= 10 ? "text-neon-magenta" : hud.combo >= 5 ? "text-neon-lime" : "text-neon-cyan";
   const lowLives = hud.lives <= 2;
   const powerFull = hud.powerCharges >= hud.maxPowerCharges;
   const hasPower = hud.powerCharges > 0;
+  const allAudioSilenced =
+    (!musicSnapshot.playing || musicSnapshot.musicVolume <= 0) && musicSnapshot.sfxVolume <= 0;
 
   return (
-    <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-start justify-between gap-2 px-3 pt-[max(0.5rem,env(safe-area-inset-top))]">
+    <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-start justify-between gap-2 px-3 pt-[max(0.5rem,env(safe-area-inset-top))]">
       {/* score + superpower */}
       <div className="min-w-[84px] leading-none">
         <div className="text-[10px] tracking-[0.25em] text-mist">{t("hud.score")}</div>
@@ -111,8 +122,8 @@ function HudComponent({ hud, osk, onToggleOsk, onToggleMute, onPause, onSuperpow
         </div>
       </div>
 
-      {/* lives + buttons */}
-      <div className="flex flex-col items-end gap-2">
+      {/* lives + buttons + floating music popover */}
+      <div className="relative flex flex-col items-end gap-2">
         <div
           className={cn("flex gap-[3px] text-lg leading-none text-glow-soft", lowLives ? "text-neon-red" : "text-neon-magenta")}
           aria-label={t("hud.livesAria", { lives: hud.lives })}
@@ -142,13 +153,17 @@ function HudComponent({ hud, osk, onToggleOsk, onToggleMute, onPause, onSuperpow
           <button
             type="button"
             tabIndex={-1}
-            className="icon-btn"
-            data-off={hud.muted}
-            aria-label={hud.muted ? t("hud.unmuteAria") : t("hud.muteAria")}
-            title={t("hud.soundTitle")}
-            onClick={blurAfter(onToggleMute)}
+            className={cn(
+              "icon-btn",
+              audioOpen && "!border-neon-magenta !bg-neon-magenta/22 !text-neon-magenta"
+            )}
+            data-off={allAudioSilenced && !audioOpen}
+            aria-label={t("audio.hudPlayerTitle")}
+            aria-expanded={audioOpen}
+            title={t("audio.hudPlayerTitle")}
+            onClick={blurAfter(() => setAudioOpen((prev) => !prev))}
           >
-            {hud.muted ? <SoundOffIcon /> : <SoundOnIcon />}
+            {audioOpen ? <CloseIcon width={18} height={18} /> : <MusicIcon />}
           </button>
           <button
             type="button"
@@ -161,6 +176,17 @@ function HudComponent({ hud, osk, onToggleOsk, onToggleMute, onPause, onSuperpow
             <PauseIcon />
           </button>
         </div>
+
+        {audioOpen && (
+          <div className="pointer-events-auto anim-rise box-magenta absolute top-full right-0 z-30 mt-2 w-[280px] border bg-panel/95 p-2.5 backdrop-blur-sm sm:w-[300px]">
+            <MusicPlayer
+              snapshot={musicSnapshot}
+              hideHeader
+              blurOnInteract
+              onSfxChange={onSfxChange}
+            />
+          </div>
+        )}
       </div>
     </div>
   );
